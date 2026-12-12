@@ -90,7 +90,8 @@ def load_package():
 def test_registration_and_schema():
     pkg = load_package()
     assert set(pkg.NODE_CLASS_MAPPINGS) == {
-        "EroticDialogueJA", "IrodoriTTSGenerateSlim", "EroticDialogueVoiceJA"}
+        "EroticDialogueJA", "IrodoriTTSGenerateSlim", "EroticDialogueVoiceJA",
+        "GeneratedAudioReferencePicker"}
     for node_id, cls in pkg.NODE_CLASS_MAPPINGS.items():
         schema = cls.define_schema()
         assert schema.node_id == node_id
@@ -159,9 +160,129 @@ def test_combined_node_minimal_kwargs():
         assert audio["sample_rate"] == 48000 and dialogue.strip()
 
 
+
+def test_reference_audio_picker():
+    import importlib
+    import os
+    import struct
+    import time
+    import wave
+
+    pkg = load_package()
+    ref = importlib.import_module("erotic_dialogue_irodori.reference_audio")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        output = root / "output" / "audio"
+        output.mkdir(parents=True)
+        input_dir = root / "input"
+        input_dir.mkdir()
+
+        def write_wav(path, frames):
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(48000)
+                wav.writeframes(struct.pack(f"<{frames}h", *([500] * frames)))
+
+        old = output / "old.wav"
+        new = output / "new.flac"
+        write_wav(old, 4800)
+        write_wav(new, 9600)  # 中身はWAVだが一覧の拡張子判定用
+        (output / "ignore.txt").write_text("x")
+        now = time.time()
+        os.utime(old, (now - 100, now - 100))
+        os.utime(new, (now, now))
+
+        roots = {"output": root / "output", "input": input_dir}
+        files = ref.list_audio_files(roots)
+        assert [f["value"] for f in files] == [
+            "output:audio/new.flac", "output:audio/old.wav"]
+
+        # フォルダ外参照は拒否
+        try:
+            ref.resolve_audio_value("output:../secret.wav", roots)
+            raise AssertionError("path traversal was not rejected")
+        except ValueError:
+            pass
+
+        # ノード実行（default_rootsを差し替え）
+        original = ref.default_roots
+        ref.default_roots = lambda: roots
+        try:
+            picker = pkg.NODE_CLASS_MAPPINGS["GeneratedAudioReferencePicker"]
+            audio, status = picker.execute(audio_file="output:audio/old.wav")
+            assert audio["sample_rate"] == 48000
+            assert audio["waveform"].shape == (1, 1, 4800)
+            assert "reference=output:audio/old.wav" in status
+            assert picker.fingerprint_inputs(
+                audio_file="output:audio/old.wav").startswith(
+                    "output:audio/old.wav:")
+        finally:
+            ref.default_roots = original
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
             fn()
             print(f"PASS {name}")
     print("all stub tests passed")
+
+
+def test_reference_audio_picker():
+    import importlib
+    import os
+    import struct
+    import time
+    import wave
+
+    pkg = load_package()
+    ref = importlib.import_module("erotic_dialogue_irodori.reference_audio")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        output = root / "output" / "audio"
+        output.mkdir(parents=True)
+        input_dir = root / "input"
+        input_dir.mkdir()
+
+        def write_wav(path, frames):
+            with wave.open(str(path), "wb") as wav:
+                wav.setnchannels(1)
+                wav.setsampwidth(2)
+                wav.setframerate(48000)
+                wav.writeframes(struct.pack(f"<{frames}h", *([500] * frames)))
+
+        old = output / "old.wav"
+        new = output / "new.flac"
+        write_wav(old, 4800)
+        write_wav(new, 9600)  # 中身はWAVだが一覧の拡張子判定用
+        (output / "ignore.txt").write_text("x")
+        now = time.time()
+        os.utime(old, (now - 100, now - 100))
+        os.utime(new, (now, now))
+
+        roots = {"output": root / "output", "input": input_dir}
+        files = ref.list_audio_files(roots)
+        assert [f["value"] for f in files] == [
+            "output:audio/new.flac", "output:audio/old.wav"]
+
+        # フォルダ外参照は拒否
+        try:
+            ref.resolve_audio_value("output:../secret.wav", roots)
+            raise AssertionError("path traversal was not rejected")
+        except ValueError:
+            pass
+
+        # ノード実行（default_rootsを差し替え）
+        original = ref.default_roots
+        ref.default_roots = lambda: roots
+        try:
+            picker = pkg.NODE_CLASS_MAPPINGS["GeneratedAudioReferencePicker"]
+            audio, status = picker.execute(audio_file="output:audio/old.wav")
+            assert audio["sample_rate"] == 48000
+            assert audio["waveform"].shape == (1, 1, 4800)
+            assert "reference=output:audio/old.wav" in status
+            assert picker.fingerprint_inputs(
+                audio_file="output:audio/old.wav").startswith(
+                    "output:audio/old.wav:")
+        finally:
+            ref.default_roots = original

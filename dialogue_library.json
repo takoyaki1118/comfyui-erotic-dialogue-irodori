@@ -889,7 +889,7 @@
  "meta": {
   "name": "erotic-dialogue-ja",
   "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。",
-  "version": "0.1.0"
+  "version": "0.4.0"
  },
  "moans": {
   "after": [
@@ -934,28 +934,63 @@
  "personas": {
   "amae": {
    "label": "甘え",
-   "style_caption": "甘えるように、息を混ぜて、気持ちよさに素直に反応しながら話す。",
-   "voice_caption": "若い女性の声。甘く柔らかい声質で、少し鼻にかかった可愛い話し方。"
+   "style_caption": "近距離で甘えるように、興奮して息を荒げながら話す。短く途切れる言葉の合間に、喘ぎと熱い吐息が漏れる。",
+   "voice_caption": "若い女性、中高音、柔らかくエアリーな響き、なめらかで息漏れのある声質。",
+   "delivery_tags": {
+    "intro": "[breathy, intimate]",
+    "foreplay": "[breathy, pleading]",
+    "main": "[breathless, trembling, pleading]",
+    "climax": "[breathy, trembling, overwhelmed]",
+    "after": "[breathy, exhausted]"
+   }
   },
   "chijo": {
    "label": "痴女・積極",
-   "style_caption": "誘うように積極的に、楽しそうに、相手を煽りながら話す。",
-   "voice_caption": "大人の女性の声。色っぽく余裕のある、少し低めの声質。"
+   "style_caption": "近距離で相手を誘い、楽しそうに喘ぎながら話す。息を荒げ、短い言葉の合間に喘ぎと熱い吐息を漏らす。",
+   "voice_caption": "大人の女性、中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "delivery_tags": {
+    "intro": "[breathy, seductive]",
+    "foreplay": "[teasing, heavily breathy]",
+    "main": "[breathy, trembling, overwhelmed]",
+    "climax": "[breathless, trembling, overwhelmed]",
+    "after": "[breathy, exhausted]"
+   }
   },
   "maso": {
    "label": "M・懇願",
-   "style_caption": "懇願するように、快感に耐えきれず、泣きそうなほど感じながら話す。",
-   "voice_caption": "若い女性の声。か細く震えるような、切なげな声質。"
+   "style_caption": "快感に耐えきれず、懇願するように喘ぎながら話す。息を詰まらせ、短く途切れる言葉の合間に声を震わせる。",
+   "voice_caption": "若い女性、中高音、柔らかくエアリーな響き、か細く息漏れのある声質。",
+   "delivery_tags": {
+    "intro": "[breathy, pleading]",
+    "foreplay": "[heavily breathy, pleading]",
+    "main": "[breathless, trembling, pleading]",
+    "climax": "[breathy, trembling, overwhelmed]",
+    "after": "[breathy, exhausted]"
+   }
   },
   "queen": {
    "label": "女王様",
-   "style_caption": "命令するように落ち着いて、相手を見下ろす余裕を持って話す。",
-   "voice_caption": "大人の女性の声。凛とした低めの声質で、威厳のある話し方。"
+   "style_caption": "近距離で相手をからかうように命令する。興奮で息が荒く、短い言葉の合間に喘ぎと熱い吐息が漏れる。",
+   "voice_caption": "大人の女性、中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "delivery_tags": {
+    "intro": "[breathy, seductive]",
+    "foreplay": "[teasing, heavily breathy]",
+    "main": "[breathless, trembling]",
+    "climax": "[breathy, trembling, overwhelmed]",
+    "after": "[breathy, exhausted]"
+   }
   },
   "seiso": {
    "label": "清楚・羞恥",
-   "style_caption": "恥ずかしそうに小さな声で、でも気持ちよさに抗えずに話す。",
-   "voice_caption": "清楚な若い女性の声。透き通った綺麗な声質で、上品な話し方。"
+   "style_caption": "恥ずかしそうに小さな声で話すが、快感に抗えず息を詰まらせて喘ぐ。言葉は短く途切れ、声が震える。",
+   "voice_caption": "若い女性、中高音、明るく澄んだ響き、なめらかでかすかに息漏れのある声質。",
+   "delivery_tags": {
+    "intro": "[shy, breathy]",
+    "foreplay": "[flustered, heavily breathy]",
+    "main": "[breathless, trembling, whimpering]",
+    "climax": "[breathy, trembling, overwhelmed]",
+    "after": "[breathy, exhausted]"
+   }
   }
  },
  "phases": [
@@ -966,11 +1001,11 @@
   "after"
  ],
  "tags": {
-  "after": "[whisper]",
+  "intro": "soft",
+  "foreplay": "soft",
+  "main": "",
   "climax": "",
-  "foreplay": "",
-  "intro": "[whisper]",
-  "main": ""
+  "after": "soft"
  },
  "moans_occupied": [
   "んぐっ……",
@@ -979,5 +1014,59 @@
   "んちゅ……",
   "んんんっ！",
   "はぁ……んぐ……"
- ]
+ ],
+ "event_tags": {
+  "intro": [
+   "[soft breathy inhale]",
+   "[breathy sigh]",
+   "[soft breathy giggle]",
+   "[soft breathy exhale]"
+  ],
+  "foreplay": [
+   "[sharp gasp]",
+   "[breathy gasp]",
+   "[soft breathy inhale]",
+   "[breathy sigh]",
+   "[soft breathy moan]",
+   "[shaky breathy exhale]"
+  ],
+  "main": [
+   "[sharp gasp]",
+   "[gasp]",
+   "[breathy gasp]",
+   "[panting]",
+   "[shaky inhale]",
+   "[breathy sigh]",
+   "[breathy moan]",
+   "[shaky breathy exhale]"
+  ],
+  "climax": [
+   "[sharp gasp]",
+   "[gasp]",
+   "[panting]",
+   "[breathy gasp]",
+   "[high-pitched breathy moan]",
+   "[shaky breathy exhale]"
+  ],
+  "after": [
+   "[long breathy exhale]",
+   "[breathy sigh]",
+   "[soft breathy giggle]",
+   "[soft breathy inhale]"
+  ]
+ },
+ "opening_tags": {
+  "intro": "[soft breathy inhale]",
+  "foreplay": "[sharp gasp]",
+  "main": "[panting]",
+  "climax": "[sharp gasp]",
+  "after": "[long breathy exhale]"
+ },
+ "closing_tags": {
+  "intro": "[breathy sigh]",
+  "foreplay": "[shaky breathy exhale]",
+  "main": "[panting]",
+  "climax": "[panting]",
+  "after": "[soft breathy giggle]"
+ }
 }

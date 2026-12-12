@@ -3,6 +3,7 @@
 - EroticDialogueJA: 人格×フェーズ×行為×強度で日本語セリフを抽選生成
 - IrodoriTTSGenerateSlim: テキスト→音声（python / irodori-cpu 両対応）
 - EroticDialogueVoiceJA: セリフ生成→音声合成を1ノードで実行
+- GeneratedAudioReferencePicker: 生成済み音声を参照音声として選ぶ
 
 出力 AUDIO は H3 の音声参照や Save Audio へそのまま渡せる。
 """
@@ -15,6 +16,7 @@ from typing_extensions import override
 from comfy_api.latest import ComfyExtension, io
 
 from . import dialogue as D
+from . import reference_audio as R
 from . import tts_backend as T
 
 CATEGORY = "audio/erotic_dialogue_irodori"
@@ -23,6 +25,24 @@ try:
     _LIBRARY = D.load_library()
 except Exception:
     _LIBRARY = {"acts": ["any"], "personas": {}}
+
+
+def _register_audio_list_route() -> None:
+    """ピッカーの更新ボタン用に音声一覧APIを登録する。"""
+    try:
+        from aiohttp import web
+        from server import PromptServer
+    except Exception:
+        return
+
+    routes = PromptServer.instance.routes
+
+    @routes.get("/erotic-dialogue-irodori/audio-files")
+    async def _audio_files(request):
+        return web.json_response({"files": R.list_audio_files()})
+
+
+_register_audio_list_route()
 
 
 def _dialogue_inputs():
@@ -252,10 +272,61 @@ class EroticDialogueVoiceJA(io.ComfyNode):
                              f"{result.status} | {tts_status}")
 
 
+class GeneratedAudioReferencePicker(io.ComfyNode):
+    """生成済み音声（output/input/temp）を参照音声として選ぶノード。
+
+    一覧はフロントエンド拡張の更新ボタンで取り直す。
+    選択値は ``output:relative/path.wav`` 形式。
+    """
+
+    @classmethod
+    def define_schema(cls):
+        return io.Schema(
+            node_id="GeneratedAudioReferencePicker",
+            display_name="Generated Audio Reference Picker",
+            category=CATEGORY,
+            description="ComfyUIのoutput/input/tempにある音声を一覧から選び、"
+                        "参照音声（AUDIO）として出力する。更新ボタンで一覧を取り直せる。",
+            inputs=[
+                io.Combo.Input(
+                    "audio_file", options=[""], default="",
+                    tooltip="更新ボタンを押すと新しい順に一覧が入る。"
+                            "output/input/temp配下の音声から選ぶ"),
+            ],
+            outputs=[
+                io.Audio.Output("audio"),
+                io.String.Output("status"),
+            ],
+        )
+
+    @classmethod
+    def fingerprint_inputs(cls, audio_file=""):
+        # 同名ファイルが上書きされたら読み直す
+        try:
+            path = R.resolve_audio_value(audio_file or "")
+            stat = path.stat()
+            return f"{audio_file}:{stat.st_mtime_ns}:{stat.st_size}"
+        except Exception:
+            return f"{audio_file}:missing"
+
+    @classmethod
+    def execute(cls, audio_file=""):
+        path = R.resolve_audio_value(audio_file or "")
+        audio = R.load_audio_file(path)
+        waveform = audio["waveform"]
+        channels = int(waveform.shape[1])
+        samples = int(waveform.shape[2])
+        seconds = samples / audio["sample_rate"]
+        status = (f"reference={audio_file} sr={audio['sample_rate']} "
+                  f"channels={channels} sec={seconds:.2f}")
+        return io.NodeOutput(audio, status)
+
+
 class EroticDialogueIrodoriExtension(ComfyExtension):
     @override
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [EroticDialogueJA, IrodoriTTSGenerateSlim, EroticDialogueVoiceJA]
+        return [EroticDialogueJA, IrodoriTTSGenerateSlim,
+                EroticDialogueVoiceJA, GeneratedAudioReferencePicker]
 
 
 async def comfy_entrypoint() -> EroticDialogueIrodoriExtension:

@@ -81,7 +81,8 @@ def test_climax_only_in_climax():
 def test_tag_and_male_line():
     r = D.generate(LIB, persona="amae", phase="intro", act="any",
                    intensity="soft", seed=1, male_line=True)
-    assert r.tts_text.startswith("[whisper]")
+    assert r.tts_text.startswith("[soft breathy inhale]<soft>[breathy, intimate]")
+    assert 5 <= r.tts_text.count("[") <= 8
     assert "「" in r.dialogue_ja
 
 

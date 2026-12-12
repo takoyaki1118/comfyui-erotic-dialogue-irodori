@@ -8,9 +8,10 @@ Irodori-TTS v5-Small による音声合成を組み合わせた ComfyUI カス�
 
 | ノード | 役割 |
 |---|---|
-| `Erotic Dialogue (JA)` | 人格（甘え/痴女/清楚/女王様/M）×フェーズ（導入〜事後）×行為×強度でセリフ＋喘ぎを抽選。`tts_text`（v5タグ付き）と推奨キャプションを出力 |
+| `Erotic Dialogue (JA)` | 人格（甘え/痴女/清楚/女王様/M）×フェーズ（導入〜事後）×行為×強度でセリフ＋喘ぎを抽選。`tts_text`（公式作法に沿ったdelivery/eventタグ付き）と推奨キャプションを出力 |
 | `Irodori TTS Generate (Slim)` | テキスト→`AUDIO`。参照音声・voice/style caption・CFG対応 |
 | `Erotic Dialogue Voice (JA)` | 上記2つを1ノードで実行。seed共用でセリフと声が再現可能 |
+| `Generated Audio Reference Picker` | 生成済み音声を参照音声として選ぶ。更新ボタンで一覧を取り直せる |
 
 - `act` は NSFW Prompt Builder と同じID。口が塞がる行為（`oral_suck` 等）では
   非言語セリフ＋喘ぎのみになる。
@@ -61,6 +62,16 @@ GGUFモデルはバイナリが初回に自動取得する。
 出力 `audio` は Save Audio のほか、MiniMax H3 の音声参照にも渡せる。
 参照音声による声クローンは、本人の明確な同意がある声に限ること。
 
+### 生成済み音声を参照音声にする
+
+`Generated Audio Reference Picker` を置くと、ComfyUI の
+output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）を
+新しい順に一覧表示する。生成直後など一覧が古いときは
+「音声一覧を更新」ボタンで手動更新し、選んだファイルを
+`Irodori TTS Generate (Slim)` の `reference_audio` へつなぐ。
+配線例は `examples/reference_picker_voice.json`。
+参照音声を使うときは voice caption は自動で無効になる。
+
 ## 抽出元について
 
 既存実装を比較した上で、必要な機能だけを抽出して新規に構成した。
@@ -90,4 +101,58 @@ GGUFモデルはバイナリが初回に自動取得する。
   モデルDL込み105秒で10.84秒・48kHzモノラルFLACを出力
   （`colab/comfyui_erotic_dialogue_test.ipynb`）。
   初回テストで未接続optional入力が渡されない問題を発見し修正済み。
-- 未検証: 参照音声クローンの品質、H3音声参照への接続
+- v0.4.0: Generated Audio Reference Pickerを追加。output/input/temp配下の
+  音声を更新ボタンで一覧化し、参照音声AUDIOとして出力する。
+  一覧・読込・フォルダ外参照の拒否をスタブテストで検証。
+  実ComfyUI上でのボタン動作は未検証。
+- v0.3.0: 公式 `docs/inference.md` と `skills/irodori-tts/references/adult.md`
+  に合わせ、成人向け入力を再設計。先頭の音系タグ＋人格×フェーズ別deliveryタグ、
+  フレーズ境界へのeventタグ（10秒で計7個目安）、末尾の音系タグ、
+  「……」で途切れる発話、voice/style captionの役割分離を実装。
+  比較サンプル: `examples/sample_official_example_mf.wav`（公式例文）、
+  `examples/sample_queen_v3_mf.wav`、`examples/sample_queen_v3_mf_nostyle.wav`、
+  `examples/sample_queen_v3_rf.wav`（通常RF・voice/style captionあり）。
+- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.4.0のColab実機再確認
+
+## パラメーター
+
+### セリフ生成（EroticDialogueJA / 結合ノード共通）
+
+| パラメーター | 既定 | 説明 |
+|---|---|---|
+| persona | random | amae=甘え / chijo=痴女・積極 / seiso=清楚・羞恥 / queen=女王様 / maso=M・懇願。声の推奨キャプションも人格で決まる |
+| phase | main | intro=導入 / foreplay=前戯 / main=行為中 / climax=絶頂 / after=事後。絶頂セリフはclimax時のみ |
+| act | any | NSFW Prompt Builderと同じact ID。口が塞がる行為（oral_suck等）では非言語セリフのみ |
+| intensity | normal | soft=淫語なし / normal / hardcore=淫語強め |
+| duration_sec | 10 | 目標の尺。モーラ数（約4/秒）見積もりで喘ぎ・追加セリフ量を調整 |
+| include_moan | true | 喘ぎを前後に付ける |
+| include_tag | true | tts_textに人格別deliveryタグ、文の切れ目へ喘ぎ・吐息等のeventタグを付け、導入/前戯/事後は`<soft>`で囲む |
+| male_line | false | 男性の短いセリフを先頭に付ける |
+| seed | 0 | セリフ抽選（結合ノードでは音声合成と共用） |
+| extra_text | "" | EroticDialogueJAのみ。末尾に追加する自由文 |
+
+出力: dialogue_ja（素のセリフ・表示/H3用）、tts_text（タグ付き・TTS入力用）、
+voice_caption / style_caption（人格の推奨値）、status。
+
+### 音声合成（IrodoriTTSGenerateSlim / 結合ノード共通）
+
+| パラメーター | 既定 | 説明 |
+|---|---|---|
+| text | - | Slimのみ。読み上げテキスト（tts_textを接続） |
+| backend | python | python=同梱v5推論（GPU/CPU・Win可） / cpu_binary=irodori-cpu（Linux x64） |
+| voice_caption | "" | 声質の指定。参照音声接続時は無視。結合ノードでは空なら人格の推奨値 |
+| style_caption | "" | 話し方の指定。結合ノードでは空なら人格の推奨値 |
+| reference_audio | 未接続 | 参照音声（声クローン）。本人の同意がある声のみ |
+| seed | 0 | 音声合成の乱数 |
+| steps | 40 | 拡散ステップ。pythonは40目安、cpu_binaryのMFは0で既定4 |
+| cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/3/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
+| seconds | 0 | 生成秒数。0で自動推定 |
+| device / precision / codec_device | auto/fp32/cpu | pythonのみ。bf16はCUDA必須（T4はfp32推奨） |
+| allow_download | true | pythonのみ。初回にモデルをmodels/irodori_ttsへ取得 |
+| unload_after_generate | false | pythonのみ。生成後にモデル解放（VRAM節約、再生成は再ロード） |
+| cpu_model | irodori-tts-v5-mf | cpu_binaryのみ。mf=高速・voice caption不可 / v5=caption・CFG可 |
+| binary_path | "" | cpu_binaryのみ。空ならPATH / ~/.local/binを探索 |
+| cpu_precision | f32 | cpu_binaryのみ。int8が最速、f32が公式に最も近い |
+| threads | 0 | cpu_binaryのみ。0で既定（論理CPU数） |
+
+出力: audio（48kHzモノラル）、status（backend・実秒数等）。

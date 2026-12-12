@@ -137,10 +137,67 @@ def generate(library: dict, *, persona: str = "random", phase: str = "main",
     if extra_text.strip():
         dialogue = dialogue + extra_text.strip()
 
-    tag = library.get("tags", {}).get(phase, "") if include_tag else ""
-    tts_text = f"{tag}{dialogue}" if tag else dialogue
-
     p = personas[persona]
+    tts_text = dialogue
+    if include_tag:
+        # 公式ガイドの成人向け作法に合わせる:
+        # - 先頭は音系タグ、その後にdeliveryタグ
+        # - ほぼ全てのフレーズ間に喘ぎ・吐息系eventタグ
+        # - 流暢な文ではなく「、」「……」で途切れる発話にする
+        # - 末尾にも音系タグを置く
+        # 10秒前後で7〜9個程度のfree-formタグを目標にする。
+        events = list(library.get("event_tags", {}).get(phase, []))
+        rng.shuffle(events)
+        event_index = 0
+
+        def next_event() -> str:
+            nonlocal event_index
+            if not events:
+                return ""
+            ev = events[event_index % len(events)]
+            event_index += 1
+            return ev
+
+        # 句点を途切れに変え、読点・感嘆符・三点リーダ単位で分割する。
+        # 公式目安（8〜15秒で10秒あたり4〜7タグ）に合わせ、
+        # 全境界ではなく均等に選んだ境界へeventタグを置く。
+        body = dialogue.replace("。", "……")
+        segments = [
+            seg for seg in re.findall(
+                r"[^、！？…]+(?:……[！？]?|…[！？]?|[、！？])?", body
+            ) if seg
+        ]
+        boundaries = [
+            i for i, seg in enumerate(segments[:-1])
+            if seg[-1] in "、！？…"
+        ]
+        target_total = max(5, min(10, round(duration_sec * 0.7)))
+        internal_budget = max(1, target_total - 3)  # opening + delivery + closing
+        if len(boundaries) > internal_budget:
+            chosen = {
+                boundaries[round((j + 0.5) * len(boundaries) / internal_budget - 0.5)]
+                for j in range(internal_budget)
+            }
+        else:
+            chosen = set(boundaries)
+        out: list[str] = []
+        for i, seg in enumerate(segments):
+            out.append(seg)
+            if i in chosen:
+                out.append(next_event())
+        body = "".join(out)
+
+        delivery = (
+            p.get("delivery_tags", {}).get(phase)
+            or p.get("delivery_tag", "")
+        )
+        opening = library.get("opening_tags", {}).get(phase, "")
+        closing = library.get("closing_tags", {}).get(phase, "")
+        scope = library.get("tags", {}).get(phase, "")
+        core = f"{delivery}{body}{closing}"
+        if scope:
+            core = f"<{scope}>{core}</{scope}>"
+        tts_text = f"{opening}{core}"
     status = (f"persona={persona} phase={phase} act={act} intensity={intensity} "
               f"seed={seed} mora~{_mora(dialogue)} target~{target_mora}")
     return DialogueResult(
