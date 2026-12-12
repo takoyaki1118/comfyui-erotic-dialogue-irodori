@@ -85,5 +85,9 @@ GGUFモデルはバイナリが初回に自動取得する。
   v5-Small-MF / int8 / 2スレッドで合成成功（11.04秒・48kHz、
   `examples/sample_amae.wav`）。モデル取得後の2回目は4.52秒の音声を
   約10.6秒で生成（Muse VM・CPU制限あり）。
-- 未検証: 実ComfyUIでの読み込み、pythonバックエンドでの実生成、
-  参照音声クローンの品質、H3音声参照への接続
+- 実機（Google Colab T4、Drive不使用）: ComfyUI起動・3ノード登録・
+  API経由で EroticDialogueVoiceJA（pythonバックエンド）実行成功。
+  モデルDL込み105秒で10.84秒・48kHzモノラルFLACを出力
+  （`colab/comfyui_erotic_dialogue_test.ipynb`）。
+  初回テストで未接続optional入力が渡されない問題を発見し修正済み。
+- 未検証: 参照音声クローンの品質、H3音声参照への接続

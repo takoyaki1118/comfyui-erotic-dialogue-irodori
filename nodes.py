@@ -113,11 +113,15 @@ def _to_audio(samples, sample_rate):
     return {"waveform": waveform, "sample_rate": int(sample_rate)}
 
 
-def _synthesize(text, *, voice_caption, style_caption, reference_audio, seed,
-                steps, cfg_text, cfg_speaker, cfg_voice, cfg_style, cfg_tag,
-                seconds, backend, cpu_model, device, precision, codec_device,
-                allow_download, unload_after_generate, binary_path,
-                cpu_precision, threads):
+def _synthesize(text, *, voice_caption="", style_caption="",
+                reference_audio=None, seed=0, steps=40, cfg_text=3.0,
+                cfg_speaker=5.0, cfg_voice=3.0, cfg_style=5.0, cfg_tag=5.0,
+                seconds=0.0, backend="python", cpu_model="irodori-tts-v5-mf",
+                device="auto", precision="fp32", codec_device="cpu",
+                allow_download=True, unload_after_generate=False,
+                binary_path="", cpu_precision="f32", threads=0, **_ignored):
+    # ComfyUIは未接続のoptional入力（reference_audio等）を渡さないため、
+    # 全引数にデフォルトを持たせる。未知キーは無視する。
     if not text or not text.strip():
         raise ValueError("読み上げテキストが空です。")
     ref_samples, ref_rate = _ref_samples(reference_audio)
@@ -127,6 +131,13 @@ def _synthesize(text, *, voice_caption, style_caption, reference_audio, seed,
                   cfg_text=cfg_text, cfg_speaker=cfg_speaker,
                   cfg_voice=cfg_voice, cfg_style=cfg_style, cfg_tag=cfg_tag,
                   seconds=seconds)
+    note = ""
+    if backend == "cpu_binary" and cpu_model.endswith("-mf") and not ref_samples:
+        # MFはvoice caption非対応。結合ノードが人格の推奨値を入れるため、
+        # エラーにせず落としてstatusに残す。
+        if common["voice_caption"]:
+            note = " (voice_caption dropped: MF unsupported)"
+        common["voice_caption"] = ""
     if backend == "cpu_binary":
         samples, rate, status = T.synthesize_cpu_binary(
             **common, steps=int(steps) if int(steps) != 40 else 0,
@@ -145,7 +156,7 @@ def _synthesize(text, *, voice_caption, style_caption, reference_audio, seed,
             precision=precision, codec_device=codec_device,
             models_root=_models_root(), allow_download=bool(allow_download),
             unload_after=bool(unload_after_generate), progress=progress)
-    return _to_audio(samples, rate), status
+    return _to_audio(samples, rate), status + note
 
 
 class EroticDialogueJA(io.ComfyNode):

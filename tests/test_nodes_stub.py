@@ -137,6 +137,28 @@ def test_combined_node_with_fake_binary():
         assert dialogue.strip() and "cpu_binary" in status
 
 
+def test_combined_node_minimal_kwargs():
+    """ComfyUIは未接続optional入力を渡さない。最小kwargsでも動くこと（Colab実機で発見）。"""
+    pkg = load_package()
+    with tempfile.TemporaryDirectory() as tmp:
+        fake = Path(tmp) / "irodori-cpu"
+        fake.write_text(
+            "#!/usr/bin/env python3\n"
+            "import sys, wave, struct\n"
+            "args = sys.argv[1:]\n"
+            "out = args[args.index('-o') + 1]\n"
+            "w = wave.open(out, 'wb')\n"
+            "w.setnchannels(1); w.setsampwidth(2); w.setframerate(48000)\n"
+            "w.writeframes(struct.pack('<4800h', *([500] * 4800)))\n"
+            "w.close()\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        out = pkg.NODE_CLASS_MAPPINGS["EroticDialogueVoiceJA"].execute(
+            persona="amae", phase="main", act="vaginal", intensity="normal",
+            backend="cpu_binary", binary_path=str(fake), seed=3)
+        audio, dialogue, tts_text, status = out
+        assert audio["sample_rate"] == 48000 and dialogue.strip()
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_"):
