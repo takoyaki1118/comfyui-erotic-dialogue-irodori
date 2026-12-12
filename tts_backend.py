@@ -74,47 +74,6 @@ def read_wav(path: Path) -> tuple[list[float], int]:
     return floats, rate
 
 
-def estimate_median_f0(samples: list[float], sample_rate: int) -> float | None:
-    """自己相関で有声区間の基本周波数中央値を推定する。
-
-    女性声の担保用。男性声は概ね70〜155Hz、女性声は165〜300Hzに
-    分布するため、中央値が十分低い場合だけ再抽選の材料にする。
-    """
-    if not samples or sample_rate <= 0:
-        return None
-    # 自己相関を軽くするため8kHz程度まで間引く
-    factor = max(1, sample_rate // 8000)
-    if factor > 1:
-        samples = samples[::factor]
-        sample_rate = sample_rate // factor
-    frame = int(sample_rate * 0.04)
-    hop = int(sample_rate * 0.02)
-    min_lag = max(1, int(sample_rate / 400))
-    max_lag = int(sample_rate / 70)
-    estimates: list[float] = []
-    for start in range(0, max(0, len(samples) - frame), hop):
-        seg = samples[start:start + frame]
-        mean = sum(seg) / len(seg)
-        seg = [v - mean for v in seg]
-        energy = sum(v * v for v in seg)
-        if energy / len(seg) < 0.0001:  # RMS < 0.01 は無音・吐息として除外
-            continue
-        best_lag = None
-        best_corr = 0.0
-        for lag in range(min_lag, min(max_lag, len(seg) - 1)):
-            corr = sum(seg[i] * seg[i + lag]
-                       for i in range(len(seg) - lag)) / energy
-            if corr > best_corr:
-                best_corr = corr
-                best_lag = lag
-        if best_lag and best_corr > 0.35:
-            estimates.append(sample_rate / best_lag)
-    if len(estimates) < 3:
-        return None
-    estimates.sort()
-    return estimates[len(estimates) // 2]
-
-
 # ---------------------------------------------------------------- python
 def _resolve_python_models(models_root: Path, allow_download: bool):
     model_dir = models_root / "Irodori-TTS-v5-Small"

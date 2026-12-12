@@ -95,8 +95,8 @@ def _tts_inputs():
                      tooltip="python: 40目安 / cpu_binary mf: 0で既定4"),
         io.Float.Input("cfg_text", default=3.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("cfg_speaker", default=5.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("cfg_voice", default=4.0, min=0.0, max=20.0, step=0.1,
-                       tooltip="声質指定の強さ。女性声を安定させるため既定4"),
+        io.Float.Input("cfg_voice", default=3.0, min=0.0, max=20.0, step=0.1,
+                       tooltip="声質指定の強さ（公式既定3）"),
         io.Float.Input("cfg_style", default=5.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("cfg_tag", default=5.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("seconds", default=0.0, min=0.0, max=60.0, step=0.5,
@@ -120,8 +120,7 @@ def _tts_inputs():
         io.Float.Input("duration_scale", default=1.0, min=0.5, max=2.0, step=0.05,
                        tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
         io.Boolean.Input("ensure_female_voice", default=True,
-                         tooltip="参照音声なしの場合に女性声を既定化し、"
-                                 "男性声らしい低ピッチ（150Hz未満）ならseedを変えて再抽選する"),
+                         tooltip="参照音声なしの場合に女性声のvoice captionを既定化する"),
     ]
 
 
@@ -172,9 +171,6 @@ def _synthesize(text, *, voice_caption="", style_caption="",
         raise ValueError("読み上げテキストが空です。")
     ref_samples, ref_rate = _ref_samples(reference_audio)
     ensure_female = bool(ensure_female_voice) and not ref_samples
-    if ensure_female:
-        # 旧ワークフローのcfg_voice=3等でも女性声指定が弱くならないよう下限を設ける
-        cfg_voice = max(float(cfg_voice or 0.0), 4.0)
     if ensure_female and not (voice_caption or "").strip():
         # 声を指定しないと男性声になることがあるため、女性声を既定にする。
         voice_caption = DEFAULT_FEMALE_VOICE_CAPTION
@@ -217,29 +213,9 @@ def _synthesize(text, *, voice_caption="", style_caption="",
             unload_after=bool(unload_after_generate), progress=progress)
 
     samples, rate, status = run_once(seed)
-    if ensure_female:
-        # 男性声らしい低ピッチならseedを変えて再抽選（最大2回）。
-        # 候補の中で最もピッチが高いものを採用し、最終判定もstatusに残す。
-        best = (samples, rate, status, T.estimate_median_f0(samples, rate))
-        attempt = 0
-        # 男性テノール域（140〜160Hz）も弾くため閾値は150Hz。
-        # F0判定不能の場合も1回だけ再抽選する。
-        while attempt < 3 and (best[3] is None and attempt < 1
-                               or best[3] is not None and best[3] < 150.0):
-            attempt += 1
-            retry_seed = (int(seed) + 100000 * attempt) % (2 ** 63)
-            note += f" f0~{best[3]:.0f}Hz<150 retry seed={retry_seed}" if best[3] else f" f0=unknown retry seed={retry_seed}"
-            cand_samples, cand_rate, cand_status = run_once(retry_seed)
-            cand_f0 = T.estimate_median_f0(cand_samples, cand_rate)
-            if best[3] is None and cand_f0 is not None or (
-                    cand_f0 is not None and best[3] is not None
-                    and cand_f0 > best[3]):
-                best = (cand_samples, cand_rate, cand_status, cand_f0)
-        samples, rate, status, final_f0 = best
-        if final_f0 is not None:
-            note += f" f0~{final_f0:.0f}Hz"
-            if final_f0 < 150.0:
-                note += " (warning: low pitch voice after retries)"
+    # 実際に使ったvoice captionをstatusに残し、意図通りか確認できるようにする
+    used_voice = common["voice_caption"] or "(reference/style only)"
+    note += f" voice_caption={used_voice}"
     return _to_audio(samples, rate), status + note
 
 
@@ -348,7 +324,17 @@ class EroticDialogueVoiceJA(io.ComfyNode):
         if not (kwargs.get("style_caption") or "").strip():
             kwargs["style_caption"] = result.style_caption
         if not kwargs.get("seconds"):
-            kwargs["target_duration"] = float(duration_sec)
+            # 分離構成（自動推定）と同じ経路にし、尺は穏やかな倍率補正だけ行う。
+            # 手動秒数の強制は声の出方まで変える疑いがあるため使わない。
+            try:
+                mora = int(result.status.split("mora~")[1].split()[0])
+                target = int(result.status.split("target~")[1].split()[0])
+                if mora > 0 and target > 0:
+                    scale = max(0.9, min(1.1, target / mora))
+                    kwargs["duration_scale"] = (
+                        float(kwargs.get("duration_scale") or 1.0) * scale)
+            except Exception:
+                pass
         audio, tts_status = _synthesize(result.tts_text, **kwargs)
         return io.NodeOutput(audio, result.dialogue_ja, result.tts_text,
                              f"{result.status} | {tts_status}")

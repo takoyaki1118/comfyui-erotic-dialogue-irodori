@@ -17,9 +17,9 @@ Irodori-TTS v5-Small による音声合成を組み合わせた ComfyUI カス�
   非言語セリフ＋喘ぎのみになる。
 - `duration_sec` からモーラ数（タグと間の分を込みで約3.6モーラ/秒）を見積もり、
   目標に最も近づく要素だけを選んで喘ぎ・追加セリフ量を調整。
-  結合ノードでは `seconds` 未指定時に `duration_sec` を目標尺として、
-  両バックエンドとも長さ指定で音声尺を合わせる
-  （セリフ量を校正済みのため極端な伸縮にはなりにくい）。
+  結合ノードでは `seconds` 未指定時に自動推定を使い、
+  セリフ量と目標の差を `duration_scale` の穏やかな補正（0.9〜1.1倍）で寄せる。
+  手動秒数の強制は声の出方まで変える疑いがあるため使わない。
 - セリフ文面は `dialogue_library.json`（自作テンプレート63件＋喘ぎ）。
   実行のたびに読み直すので、編集は即反映される。
 
@@ -56,8 +56,7 @@ models/irodori_tts/Semantic-DACVAE-Japanese-32dim/weights.pth
 GGUFモデルはバイナリが初回に自動取得する。
 
 - `cpu_model=irodori-tts-v5-mf`: 4step高速。voice caption・CFG不可。
-  女性声の指示はstyle側へ寄せ、低ピッチ時はseed再抽選する
-  （`ensure_female_voice`、既定オン）
+  女性声の指示はstyle側へ寄せる（`ensure_female_voice`、既定オン）
 - `cpu_model=irodori-tts-v5`: voice caption・CFG可、40step
 - `cpu_precision=int8` が最速
 
@@ -106,8 +105,11 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   モデルDL込み105秒で10.84秒・48kHzモノラルFLACを出力
   （`colab/comfyui_erotic_dialogue_test.ipynb`）。
   初回テストで未接続optional入力が渡されない問題を発見し修正済み。
-- v0.6.1: 結合ノードで男性声が出る問題への追加対策（人格キャプションの中低音→中音域、
-  cfg_voice下限4、F0閾値135→150Hz、再抽選最大3回、判定不能時も1回再抽選）と、
+- v0.7.0: 女性声制御をキャプション中心へ簡素化。F0数値判定による再抽選と
+  cfg_voice下限を撤去し、cfg_voice既定を公式の3へ戻した。結合ノードの
+  手動秒数強制も撤去し、分離構成と同じ自動推定＋穏やかなduration_scale補正へ。
+  statusに実際に使ったvoice captionを表示する。
+- v0.6.1: 結合ノードで男性声が出る問題への追加対策（人格キャプションの中低音→中音域等）と、
   毎回出ていたHugging Faceダウンロード確認ログの解消
   （tokenizer_config.jsonのサイズ判定で毎回再取得確認が走っていた）。
 - v0.6.0: 全体点検に基づく修正。pythonバックエンドの尺合わせを手動秒数方式へ
@@ -135,7 +137,7 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   比較サンプル: `examples/sample_official_example_mf.wav`（公式例文）、
   `examples/sample_queen_v3_mf.wav`、`examples/sample_queen_v3_mf_nostyle.wav`、
   `examples/sample_queen_v3_rf.wav`（通常RF・voice/style captionあり）。
-- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.6.1のColab実機再確認
+- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.7.0のColab実機再確認
 
 ## パラメーター
 
@@ -168,10 +170,10 @@ voice_caption / style_caption（人格の推奨値）、status。
 | reference_audio | 未接続 | 参照音声（声クローン）。本人の同意がある声のみ |
 | seed | 0 | 音声合成の乱数 |
 | steps | 40 | 拡散ステップ。pythonは40目安、cpu_binaryのMFは0で既定4 |
-| cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/4/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
+| cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/3/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
 | seconds | 0 | 生成秒数。0で自動推定（結合ノードではduration_secに合わせる） |
 | duration_scale | 1.0 | 尺への倍率。指定秒数・目標尺にも乗算される |
-| ensure_female_voice | true | 参照音声なしの場合に女性声を既定化し、男性声らしい低ピッチ（F0中央値150Hz未満）ならseedを変えて最大3回再抽選し、最も高い候補を採用。cfg_voiceは最低4に引き上げ |
+| ensure_female_voice | true | 参照音声なしの場合に女性声のvoice captionを既定化する（MFではstyle側へ寄せる）。実際に使ったcaptionはstatusに出る |
 | device / precision / codec_device | auto/fp32/cpu | pythonのみ。bf16はCUDA必須（T4はfp32推奨） |
 | allow_download | true | pythonのみ。初回にモデルをmodels/irodori_ttsへ取得 |
 | unload_after_generate | false | pythonのみ。生成後にモデル解放（VRAM節約、再生成は再ロード） |
