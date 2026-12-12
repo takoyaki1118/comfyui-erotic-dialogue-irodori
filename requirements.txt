@@ -1,0 +1,7 @@
+# pythonバックエンド用（cpu_binaryのみ使う場合は不要）
+# torch / torchaudio / safetensors / huggingface-hub はComfyUI同梱を前提とし、
+# 既存環境を壊さないためここには含めない。
+dacvae @ git+https://github.com/facebookresearch/dacvae.git@414c20785fc3a28373073ea8ef7a1316eeeaca6e
+transformers>=5.3.0,<6
+soundfile>=0.12.0
+sentencepiece>=0.2.0
