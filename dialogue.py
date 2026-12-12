@@ -104,31 +104,36 @@ def generate(library: dict, *, persona: str = "random", phase: str = "main",
         moans = library.get("moans_occupied", ["んぐっ……"])
     else:
         moans = library.get("moans", {}).get(phase, ["あんっ……"])
-    target_mora = max(6, int(duration_sec * 4))
+    # タグと「……」の間も尺を取るため、素の発話より少なめに見積もる。
+    target_mora = max(6, int(duration_sec * 3.6))
     parts: list[str] = []
     if include_moan:
         parts.append(rng.choice(moans))
     parts.append(main_text)
-    # 尺が余る場合は喘ぎ／追加セリフで埋める（重複回避）
+    # 目標モーラ数に最も近づく要素だけを足す（大きく超えない）。
     used = {main_text}
     guard = 0
-    while _mora("".join(parts)) < target_mora * 0.75 and guard < 8:
+    while _mora("".join(parts)) < target_mora * 0.9 and guard < 12:
         guard += 1
-        if include_moan and rng.random() < 0.6:
-            m = rng.choice(moans)
-            if m not in parts:
-                parts.append(m)
-            continue
-        extra_pool = [l for l in pool if l["text"] not in used]
-        if not extra_pool:
+        current = _mora("".join(parts))
+        candidates: list[str] = []
+        if include_moan:
+            candidates += [m for m in moans if m not in parts]
+        candidates += [l["text"] for l in pool if l["text"] not in used]
+        if not candidates:
             break
-        nxt = rng.choice(extra_pool)["text"]
+        rng.shuffle(candidates)
+        # 目標を5%以上超える候補は避け、その中で目標に近いものを選ぶ。
+        fitting = [c for c in candidates
+                   if current + _mora(c) <= target_mora * 1.05]
+        if not fitting:
+            break
+        nxt = min(fitting, key=lambda c: abs(target_mora - (current + _mora(c))))
         used.add(nxt)
         parts.append(nxt)
-    if include_moan and phase in ("main", "climax") and rng.random() < 0.7:
-        tail = rng.choice(moans)
-        if tail not in parts:
-            parts.append(tail)
+    # 主セリフ自体が長い場合は、追加要素を削って尺に寄せる。
+    while len(parts) > 2 and _mora("".join(parts)) > target_mora * 1.15:
+        parts.pop()
 
     dialogue = "".join(parts)
     if male_line:

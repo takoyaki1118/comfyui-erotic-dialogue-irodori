@@ -85,11 +85,17 @@ def _tts_inputs():
                      tooltip="python: 40目安 / cpu_binary mf: 0で既定4"),
         io.Float.Input("cfg_text", default=3.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("cfg_speaker", default=5.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("cfg_voice", default=3.0, min=0.0, max=20.0, step=0.1),
+        io.Float.Input("cfg_voice", default=4.0, min=0.0, max=20.0, step=0.1,
+                       tooltip="声質指定の強さ。女性声を安定させるため既定4"),
         io.Float.Input("cfg_style", default=5.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("cfg_tag", default=5.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("seconds", default=0.0, min=0.0, max=60.0, step=0.5,
-                       tooltip="0で自動推定"),
+                       tooltip="生成秒数の指定。0なら自動推定（結合ノードではduration_secに合わせる）"),
+        io.Float.Input("duration_scale", default=1.0, min=0.5, max=2.0, step=0.05,
+                       tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
+        io.Boolean.Input("ensure_female_voice", default=True,
+                         tooltip="参照音声なしの場合に女性声を既定化し、"
+                                 "男性声らしい低ピッチならseedを変えて再抽選する"),
         io.Combo.Input("device", options=["auto", "cuda", "cpu"], default="auto",
                        tooltip="pythonバックエンドのみ"),
         io.Combo.Input("precision", options=["fp32", "bf16"], default="fp32",
@@ -133,10 +139,17 @@ def _to_audio(samples, sample_rate):
     return {"waveform": waveform, "sample_rate": int(sample_rate)}
 
 
+DEFAULT_FEMALE_VOICE_CAPTION = (
+    "女性の声。中高音、柔らかくエアリーな響き、"
+    "なめらかで息漏れのある声質。")
+
+
 def _synthesize(text, *, voice_caption="", style_caption="",
                 reference_audio=None, seed=0, steps=40, cfg_text=3.0,
-                cfg_speaker=5.0, cfg_voice=3.0, cfg_style=5.0, cfg_tag=5.0,
-                seconds=0.0, backend="python", cpu_model="irodori-tts-v5-mf",
+                cfg_speaker=5.0, cfg_voice=4.0, cfg_style=5.0, cfg_tag=5.0,
+                seconds=0.0, duration_scale=1.0, ensure_female_voice=True,
+                target_duration=0.0,
+                backend="python", cpu_model="irodori-tts-v5-mf",
                 device="auto", precision="fp32", codec_device="cpu",
                 allow_download=True, unload_after_generate=False,
                 binary_path="", cpu_precision="f32", threads=0, **_ignored):
@@ -145,25 +158,35 @@ def _synthesize(text, *, voice_caption="", style_caption="",
     if not text or not text.strip():
         raise ValueError("読み上げテキストが空です。")
     ref_samples, ref_rate = _ref_samples(reference_audio)
+    ensure_female = bool(ensure_female_voice) and not ref_samples
+    if ensure_female and not (voice_caption or "").strip():
+        # 声を指定しないと男性声になることがあるため、女性声を既定にする。
+        voice_caption = DEFAULT_FEMALE_VOICE_CAPTION
     common = dict(text=text, voice_caption=voice_caption or "",
                   style_caption=style_caption or "", ref_samples=ref_samples,
-                  ref_sample_rate=ref_rate, seed=int(seed),
+                  ref_sample_rate=ref_rate,
                   cfg_text=cfg_text, cfg_speaker=cfg_speaker,
                   cfg_voice=cfg_voice, cfg_style=cfg_style, cfg_tag=cfg_tag,
-                  seconds=seconds)
+                  seconds=seconds, duration_scale=duration_scale,
+                  target_duration=target_duration)
     note = ""
     if backend == "cpu_binary" and cpu_model.endswith("-mf") and not ref_samples:
-        # MFはvoice caption非対応。結合ノードが人格の推奨値を入れるため、
-        # エラーにせず落としてstatusに残す。
+        # MFはvoice caption非対応。エラーにせず落とし、女性声の指示は
+        # style側へ寄せる（声が無指定だと男性声になることがあるため）。
         if common["voice_caption"]:
             note = " (voice_caption dropped: MF unsupported)"
         common["voice_caption"] = ""
-    if backend == "cpu_binary":
-        samples, rate, status = T.synthesize_cpu_binary(
-            **common, steps=int(steps) if int(steps) != 40 else 0,
-            binary_path=binary_path or "", model=cpu_model,
-            threads=int(threads), cpu_precision=cpu_precision)
-    else:
+        if ensure_female and "女性" not in common["style_caption"]:
+            common["style_caption"] = (
+                "女性の声で話す。" + common["style_caption"]).strip()
+
+    def run_once(run_seed):
+        if backend == "cpu_binary":
+            return T.synthesize_cpu_binary(
+                **common, seed=int(run_seed),
+                steps=int(steps) if int(steps) != 40 else 0,
+                binary_path=binary_path or "", model=cpu_model,
+                threads=int(threads), cpu_precision=cpu_precision)
         progress = None
         try:
             import comfy.utils
@@ -171,11 +194,24 @@ def _synthesize(text, *, voice_caption="", style_caption="",
             progress = lambda step, total: bar.update_absolute(step, total)
         except Exception:
             pass
-        samples, rate, status = T.synthesize_python(
-            **common, steps=int(steps) or 40, device=device,
-            precision=precision, codec_device=codec_device,
+        return T.synthesize_python(
+            **common, seed=int(run_seed), steps=int(steps) or 40,
+            device=device, precision=precision, codec_device=codec_device,
             models_root=_models_root(), allow_download=bool(allow_download),
             unload_after=bool(unload_after_generate), progress=progress)
+
+    samples, rate, status = run_once(seed)
+    if ensure_female:
+        # 男性声らしい低ピッチならseedを変えて再抽選（最大2回）。
+        for attempt in range(2):
+            f0 = T.estimate_median_f0(samples, rate)
+            if f0 is None or f0 >= 135.0:
+                if f0 is not None:
+                    note += f" f0~{f0:.0f}Hz"
+                break
+            retry_seed = int(seed) + 100000 * (attempt + 1)
+            note += f" f0~{f0:.0f}Hz<135 retry seed={retry_seed}"
+            samples, rate, status = run_once(retry_seed)
     return _to_audio(samples, rate), status + note
 
 
@@ -267,6 +303,8 @@ class EroticDialogueVoiceJA(io.ComfyNode):
             kwargs["voice_caption"] = result.voice_caption
         if not (kwargs.get("style_caption") or "").strip():
             kwargs["style_caption"] = result.style_caption
+        if not kwargs.get("seconds"):
+            kwargs["target_duration"] = float(duration_sec)
         audio, tts_status = _synthesize(result.tts_text, **kwargs)
         return io.NodeOutput(audio, result.dialogue_ja, result.tts_text,
                              f"{result.status} | {tts_status}")

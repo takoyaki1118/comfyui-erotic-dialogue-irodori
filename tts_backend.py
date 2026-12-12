@@ -73,6 +73,47 @@ def read_wav(path: Path) -> tuple[list[float], int]:
     return floats, rate
 
 
+def estimate_median_f0(samples: list[float], sample_rate: int) -> float | None:
+    """自己相関で有声区間の基本周波数中央値を推定する。
+
+    女性声の担保用。男性声は概ね70〜155Hz、女性声は165〜300Hzに
+    分布するため、中央値が十分低い場合だけ再抽選の材料にする。
+    """
+    if not samples or sample_rate <= 0:
+        return None
+    # 自己相関を軽くするため8kHz程度まで間引く
+    factor = max(1, sample_rate // 8000)
+    if factor > 1:
+        samples = samples[::factor]
+        sample_rate = sample_rate // factor
+    frame = int(sample_rate * 0.04)
+    hop = int(sample_rate * 0.02)
+    min_lag = max(1, int(sample_rate / 400))
+    max_lag = int(sample_rate / 70)
+    estimates: list[float] = []
+    for start in range(0, max(0, len(samples) - frame), hop):
+        seg = samples[start:start + frame]
+        mean = sum(seg) / len(seg)
+        seg = [v - mean for v in seg]
+        energy = sum(v * v for v in seg)
+        if energy / len(seg) < 0.0004:  # RMS < 0.02 は無音・吐息として除外
+            continue
+        best_lag = None
+        best_corr = 0.0
+        for lag in range(min_lag, min(max_lag, len(seg) - 1)):
+            corr = sum(seg[i] * seg[i + lag]
+                       for i in range(len(seg) - lag)) / energy
+            if corr > best_corr:
+                best_corr = corr
+                best_lag = lag
+        if best_lag and best_corr > 0.35:
+            estimates.append(sample_rate / best_lag)
+    if len(estimates) < 5:
+        return None
+    estimates.sort()
+    return estimates[len(estimates) // 2]
+
+
 # ---------------------------------------------------------------- python
 def _resolve_python_models(models_root: Path, allow_download: bool):
     model_dir = models_root / "Irodori-TTS-v5-Small"
@@ -103,6 +144,7 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
                       ref_samples=None, ref_sample_rate=48000, seed=0,
                       steps=40, cfg_text=3.0, cfg_speaker=5.0, cfg_voice=3.0,
                       cfg_style=5.0, cfg_tag=5.0, seconds=0.0,
+                      duration_scale=1.0, target_duration=0.0,
                       device="auto", precision="fp32", codec_device="cpu",
                       models_root: Path, allow_download=True,
                       unload_after=False, progress=None):
@@ -156,7 +198,26 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
                     cfg_scale_style=float(cfg_style),
                     cfg_scale_tag=float(cfg_tag),
                     seconds=float(seconds) if seconds and seconds > 0 else None,
+                    duration_scale=float(duration_scale or 1.0),
                 )
+                duration_note = ""
+                if target_duration and target_duration > 0 and not seconds:
+                    # Duration Predictorの予測から補正倍率を決める（公式推奨の使い方）。
+                    # 極端な伸縮は不自然になるため0.75〜1.3に制限する。
+                    try:
+                        predicted = float(_RUNTIME.predict_seconds(request))
+                        if predicted > 0:
+                            scale = max(0.75, min(1.3,
+                                                  float(target_duration) / predicted))
+                            from dataclasses import replace as _replace
+                            request = _replace(
+                                request,
+                                duration_scale=float(duration_scale or 1.0) * scale)
+                            duration_note = (
+                                f" predicted={predicted:.2f}s"
+                                f" duration_scale={request.duration_scale:.3f}")
+                    except Exception:
+                        duration_note = " duration_predict=unavailable"
 
                 def _step(step, total):
                     if progress is not None:
@@ -195,7 +256,8 @@ def synthesize_cpu_binary(*, text, voice_caption="", style_caption="",
                           ref_samples=None, ref_sample_rate=48000, seed=0,
                           steps=0, cfg_text=3.0, cfg_speaker=5.0,
                           cfg_voice=3.0, cfg_style=5.0, cfg_tag=5.0,
-                          seconds=0.0, binary_path="", model="irodori-tts-v5-mf",
+                          seconds=0.0, duration_scale=1.0, target_duration=0.0,
+                          binary_path="", model="irodori-tts-v5-mf",
                           threads=0, cpu_precision="f32", timeout=1800):
     """irodori-cpu say を呼んで合成し (samples, sample_rate, status) を返す。"""
     binary = find_cpu_binary(binary_path)
@@ -211,6 +273,11 @@ def synthesize_cpu_binary(*, text, voice_caption="", style_caption="",
             cmd += ["--steps", str(int(steps))]
         if seconds and seconds > 0:
             cmd += ["--seconds", str(float(seconds))]
+        elif target_duration and target_duration > 0:
+            # cpu_binaryは長さ指定で正確に合わせられる
+            cmd += ["--seconds", str(float(target_duration))]
+        elif duration_scale and float(duration_scale) != 1.0:
+            cmd += ["--duration-scale", str(float(duration_scale))]
         if style_caption.strip():
             cmd += ["--instructions", style_caption.strip()]
         if ref_samples:

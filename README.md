@@ -15,7 +15,11 @@ Irodori-TTS v5-Small による音声合成を組み合わせた ComfyUI カス�
 
 - `act` は NSFW Prompt Builder と同じID。口が塞がる行為（`oral_suck` 等）では
   非言語セリフ＋喘ぎのみになる。
-- `duration_sec` からモーラ数（約4モーラ/秒）を見積もり、喘ぎ・追加セリフ量を調整。
+- `duration_sec` からモーラ数（タグと間の分を込みで約3.6モーラ/秒）を見積もり、
+  目標に最も近づく要素だけを選んで喘ぎ・追加セリフ量を調整。
+  結合ノードでは `seconds` 未指定時に `duration_sec` を目標尺として音声側でも補正する
+  （python: Duration Predictor予測からduration_scaleを0.75〜1.3で補正、
+  cpu_binary: 長さ指定で正確に合わせる）。
 - セリフ文面は `dialogue_library.json`（自作テンプレート54件＋喘ぎ）。
   実行のたびに読み直すので、編集は即反映される。
 
@@ -101,6 +105,11 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   モデルDL込み105秒で10.84秒・48kHzモノラルFLACを出力
   （`colab/comfyui_erotic_dialogue_test.ipynb`）。
   初回テストで未接続optional入力が渡されない問題を発見し修正済み。
+- v0.5.0: 尺追従と女性声の担保を改善。セリフ量を約3.6モーラ/秒で校正し
+  目標に近い要素だけを選択、結合ノードはduration_secを目標尺として補正。
+  voice caption未指定時は女性声を既定化し、cfg_voice既定を4へ、
+  MFでは女性声指示をstyle側へ寄せ、低ピッチ時はseed再抽選。
+  queen 8秒指定サンプル `examples/sample_queen_v5_8s.wav` は8.00秒・F0中央値約229Hz。
 - v0.4.0: Generated Audio Reference Pickerを追加。output/input/temp配下の
   音声を更新ボタンで一覧化し、参照音声AUDIOとして出力する。
   一覧・読込・フォルダ外参照の拒否をスタブテストで検証。
@@ -112,7 +121,7 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   比較サンプル: `examples/sample_official_example_mf.wav`（公式例文）、
   `examples/sample_queen_v3_mf.wav`、`examples/sample_queen_v3_mf_nostyle.wav`、
   `examples/sample_queen_v3_rf.wav`（通常RF・voice/style captionあり）。
-- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.4.0のColab実機再確認
+- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.5.0のColab実機再確認
 
 ## パラメーター
 
@@ -124,7 +133,7 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
 | phase | main | intro=導入 / foreplay=前戯 / main=行為中 / climax=絶頂 / after=事後。絶頂セリフはclimax時のみ |
 | act | any | NSFW Prompt Builderと同じact ID。口が塞がる行為（oral_suck等）では非言語セリフのみ |
 | intensity | normal | soft=淫語なし / normal / hardcore=淫語強め |
-| duration_sec | 10 | 目標の尺。モーラ数（約4/秒）見積もりで喘ぎ・追加セリフ量を調整 |
+| duration_sec | 10 | 目標の尺。モーラ数（約3.6/秒）見積もりで喘ぎ・追加セリフ量を調整し、結合ノードでは音声尺も補正 |
 | include_moan | true | 喘ぎを前後に付ける |
 | include_tag | true | tts_textに人格別deliveryタグ、文の切れ目へ喘ぎ・吐息等のeventタグを付け、導入/前戯/事後は`<soft>`で囲む |
 | male_line | false | 男性の短いセリフを先頭に付ける |
@@ -145,7 +154,7 @@ voice_caption / style_caption（人格の推奨値）、status。
 | reference_audio | 未接続 | 参照音声（声クローン）。本人の同意がある声のみ |
 | seed | 0 | 音声合成の乱数 |
 | steps | 40 | 拡散ステップ。pythonは40目安、cpu_binaryのMFは0で既定4 |
-| cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/3/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
+| cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/4/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
 | seconds | 0 | 生成秒数。0で自動推定 |
 | device / precision / codec_device | auto/fp32/cpu | pythonのみ。bf16はCUDA必須（T4はfp32推奨） |
 | allow_download | true | pythonのみ。初回にモデルをmodels/irodori_ttsへ取得 |

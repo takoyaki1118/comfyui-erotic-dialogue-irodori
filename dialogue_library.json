@@ -889,7 +889,7 @@
  "meta": {
   "name": "erotic-dialogue-ja",
   "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。",
-  "version": "0.4.0"
+  "version": "0.5.0"
  },
  "moans": {
   "after": [
@@ -935,7 +935,7 @@
   "amae": {
    "label": "甘え",
    "style_caption": "近距離で甘えるように、興奮して息を荒げながら話す。短く途切れる言葉の合間に、喘ぎと熱い吐息が漏れる。",
-   "voice_caption": "若い女性、中高音、柔らかくエアリーな響き、なめらかで息漏れのある声質。",
+   "voice_caption": "若い女性の声。中高音、柔らかくエアリーな響き、なめらかで息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, intimate]",
     "foreplay": "[breathy, pleading]",
@@ -947,7 +947,7 @@
   "chijo": {
    "label": "痴女・積極",
    "style_caption": "近距離で相手を誘い、楽しそうに喘ぎながら話す。息を荒げ、短い言葉の合間に喘ぎと熱い吐息を漏らす。",
-   "voice_caption": "大人の女性、中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "voice_caption": "大人の女性の声。中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, seductive]",
     "foreplay": "[teasing, heavily breathy]",
@@ -959,7 +959,7 @@
   "maso": {
    "label": "M・懇願",
    "style_caption": "快感に耐えきれず、懇願するように喘ぎながら話す。息を詰まらせ、短く途切れる言葉の合間に声を震わせる。",
-   "voice_caption": "若い女性、中高音、柔らかくエアリーな響き、か細く息漏れのある声質。",
+   "voice_caption": "若い女性の声。中高音、柔らかくエアリーな響き、か細く息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, pleading]",
     "foreplay": "[heavily breathy, pleading]",
@@ -971,7 +971,7 @@
   "queen": {
    "label": "女王様",
    "style_caption": "近距離で相手をからかうように命令する。興奮で息が荒く、短い言葉の合間に喘ぎと熱い吐息が漏れる。",
-   "voice_caption": "大人の女性、中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "voice_caption": "大人の女性の声。中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, seductive]",
     "foreplay": "[teasing, heavily breathy]",
@@ -983,7 +983,7 @@
   "seiso": {
    "label": "清楚・羞恥",
    "style_caption": "恥ずかしそうに小さな声で話すが、快感に抗えず息を詰まらせて喘ぐ。言葉は短く途切れ、声が震える。",
-   "voice_caption": "若い女性、中高音、明るく澄んだ響き、なめらかでかすかに息漏れのある声質。",
+   "voice_caption": "若い女性の声。中高音、明るく澄んだ響き、なめらかでかすかに息漏れのある声質。",
    "delivery_tags": {
     "intro": "[shy, breathy]",
     "foreplay": "[flustered, heavily breathy]",
