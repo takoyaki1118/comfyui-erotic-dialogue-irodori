@@ -27,6 +27,7 @@ CODEC_REVISION = "47376ee24834d7a05a48ebabfe3cde29b3c5e214"
 
 _RUNTIME = None
 _RUNTIME_KEY = None
+_RESOLVED_MODELS = {}
 _LOCK = threading.Lock()
 
 
@@ -128,17 +129,19 @@ def _resolve_python_models(models_root: Path, allow_download: bool):
     # 中断で壊れた部分ファイルは「無い」扱いにして再取得する
     missing = [str(p) for p, min_b in
                [(checkpoint, 100_000_000), (codec, 1_000_000)]
-               + [(t, 1_000) for t in tokenizer]
                if not _usable(p, min_b)]
+    missing += [str(t) for t in tokenizer if not t.is_file()]
     if missing and not allow_download:
         raise FileNotFoundError(
             "Irodori-TTS v5-Small のモデルファイルがありません。"
             "allow_download を有効にするか、以下へ配置してください: "
             + ", ".join(missing))
     if missing:
+        import os
+        os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
         from huggingface_hub import hf_hub_download, snapshot_download
         if not _usable(checkpoint, 100_000_000) or any(
-                not _usable(t, 1_000) for t in tokenizer):
+                not t.is_file() for t in tokenizer):
             snapshot_download(V5_REPO, revision=V5_REVISION,
                               allow_patterns=["model.safetensors", "tokenizer/*"],
                               local_dir=str(model_dir))
@@ -172,8 +175,13 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
     from .vendor.irodori_v5.request import SamplingRequest
 
     with _LOCK:
-        checkpoint, codec = _resolve_python_models(Path(models_root),
-                                                   allow_download)
+        cache_key = str(Path(models_root).resolve())
+        if cache_key in _RESOLVED_MODELS:
+            checkpoint, codec = _RESOLVED_MODELS[cache_key]
+        else:
+            checkpoint, codec = _resolve_python_models(Path(models_root),
+                                                       allow_download)
+            _RESOLVED_MODELS[cache_key] = (checkpoint, codec)
         key = RuntimeKey(checkpoint=str(checkpoint), model_device=device,
                          codec_repo=str(codec), model_precision=precision,
                          codec_device=codec_device, codec_precision="fp32")

@@ -121,7 +121,7 @@ def _tts_inputs():
                        tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
         io.Boolean.Input("ensure_female_voice", default=True,
                          tooltip="参照音声なしの場合に女性声を既定化し、"
-                                 "男性声らしい低ピッチならseedを変えて再抽選する"),
+                                 "男性声らしい低ピッチ（150Hz未満）ならseedを変えて再抽選する"),
     ]
 
 
@@ -172,6 +172,9 @@ def _synthesize(text, *, voice_caption="", style_caption="",
         raise ValueError("読み上げテキストが空です。")
     ref_samples, ref_rate = _ref_samples(reference_audio)
     ensure_female = bool(ensure_female_voice) and not ref_samples
+    if ensure_female:
+        # 旧ワークフローのcfg_voice=3等でも女性声指定が弱くならないよう下限を設ける
+        cfg_voice = max(float(cfg_voice or 0.0), 4.0)
     if ensure_female and not (voice_caption or "").strip():
         # 声を指定しないと男性声になることがあるため、女性声を既定にする。
         voice_caption = DEFAULT_FEMALE_VOICE_CAPTION
@@ -219,18 +222,23 @@ def _synthesize(text, *, voice_caption="", style_caption="",
         # 候補の中で最もピッチが高いものを採用し、最終判定もstatusに残す。
         best = (samples, rate, status, T.estimate_median_f0(samples, rate))
         attempt = 0
-        while best[3] is not None and best[3] < 135.0 and attempt < 2:
+        # 男性テノール域（140〜160Hz）も弾くため閾値は150Hz。
+        # F0判定不能の場合も1回だけ再抽選する。
+        while attempt < 3 and (best[3] is None and attempt < 1
+                               or best[3] is not None and best[3] < 150.0):
             attempt += 1
             retry_seed = (int(seed) + 100000 * attempt) % (2 ** 63)
-            note += f" f0~{best[3]:.0f}Hz<135 retry seed={retry_seed}"
+            note += f" f0~{best[3]:.0f}Hz<150 retry seed={retry_seed}" if best[3] else f" f0=unknown retry seed={retry_seed}"
             cand_samples, cand_rate, cand_status = run_once(retry_seed)
             cand_f0 = T.estimate_median_f0(cand_samples, cand_rate)
-            if cand_f0 is None or (best[3] is not None and cand_f0 > best[3]):
+            if best[3] is None and cand_f0 is not None or (
+                    cand_f0 is not None and best[3] is not None
+                    and cand_f0 > best[3]):
                 best = (cand_samples, cand_rate, cand_status, cand_f0)
         samples, rate, status, final_f0 = best
         if final_f0 is not None:
             note += f" f0~{final_f0:.0f}Hz"
-            if final_f0 < 135.0:
+            if final_f0 < 150.0:
                 note += " (warning: low pitch voice after retries)"
     return _to_audio(samples, rate), status + note
 

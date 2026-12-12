@@ -1021,7 +1021,7 @@
  "meta": {
   "name": "erotic-dialogue-ja",
   "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。",
-  "version": "0.6.0"
+  "version": "0.6.1"
  },
  "moans": {
   "after": [
@@ -1079,7 +1079,7 @@
   "chijo": {
    "label": "痴女・積極",
    "style_caption": "近距離で相手を誘い、楽しそうに喘ぎながら話す。息を荒げ、短い言葉の合間に喘ぎと熱い吐息を漏らす。",
-   "voice_caption": "大人の女性の声。中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "voice_caption": "大人の女性の声。中音域、温かく豊かな響き、なめらかで息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, seductive]",
     "foreplay": "[teasing, heavily breathy]",
@@ -1103,7 +1103,7 @@
   "queen": {
    "label": "女王様",
    "style_caption": "近距離で相手をからかうように命令する。興奮で息が荒く、短い言葉の合間に喘ぎと熱い吐息が漏れる。",
-   "voice_caption": "大人の女性の声。中低音、温かく豊かな響き、なめらかで息漏れのある声質。",
+   "voice_caption": "大人の女性の声。中音域、温かく豊かな響き、なめらかで息漏れのある声質。",
    "delivery_tags": {
     "intro": "[breathy, seductive]",
     "foreplay": "[teasing, heavily breathy]",

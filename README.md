@@ -106,6 +106,10 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   モデルDL込み105秒で10.84秒・48kHzモノラルFLACを出力
   （`colab/comfyui_erotic_dialogue_test.ipynb`）。
   初回テストで未接続optional入力が渡されない問題を発見し修正済み。
+- v0.6.1: 結合ノードで男性声が出る問題への追加対策（人格キャプションの中低音→中音域、
+  cfg_voice下限4、F0閾値135→150Hz、再抽選最大3回、判定不能時も1回再抽選）と、
+  毎回出ていたHugging Faceダウンロード確認ログの解消
+  （tokenizer_config.jsonのサイズ判定で毎回再取得確認が走っていた）。
 - v0.6.0: 全体点検に基づく修正。pythonバックエンドの尺合わせを手動秒数方式へ
   （vendorにDuration Predictor単体APIが無く補正が効いていなかった）、
   soft強度で淫語レベルが出ないよう緩和経路を廃止し不足分を増補、
@@ -131,7 +135,7 @@ output / input / temp フォルダ配下の音声（wav/flac/mp3/ogg/m4a等）�
   比較サンプル: `examples/sample_official_example_mf.wav`（公式例文）、
   `examples/sample_queen_v3_mf.wav`、`examples/sample_queen_v3_mf_nostyle.wav`、
   `examples/sample_queen_v3_rf.wav`（通常RF・voice/style captionあり）。
-- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.6.0のColab実機再確認
+- 未検証: 参照音声クローンの品質、H3音声参照への接続、v0.6.1のColab実機再確認
 
 ## パラメーター
 
@@ -167,7 +171,7 @@ voice_caption / style_caption（人格の推奨値）、status。
 | cfg_text / cfg_speaker / cfg_voice / cfg_style / cfg_tag | 3/5/4/5/5 | テキスト・話者・声質・話し方・タグへの誘導強度。上げるほど条件に忠実、上げすぎると不自然 |
 | seconds | 0 | 生成秒数。0で自動推定（結合ノードではduration_secに合わせる） |
 | duration_scale | 1.0 | 尺への倍率。指定秒数・目標尺にも乗算される |
-| ensure_female_voice | true | 参照音声なしの場合に女性声を既定化し、男性声らしい低ピッチ（F0中央値135Hz未満）ならseedを変えて最大2回再抽選し、最も高い候補を採用 |
+| ensure_female_voice | true | 参照音声なしの場合に女性声を既定化し、男性声らしい低ピッチ（F0中央値150Hz未満）ならseedを変えて最大3回再抽選し、最も高い候補を採用。cfg_voiceは最低4に引き上げ |
 | device / precision / codec_device | auto/fp32/cpu | pythonのみ。bf16はCUDA必須（T4はfp32推奨） |
 | allow_download | true | pythonのみ。初回にモデルをmodels/irodori_ttsへ取得 |
 | unload_after_generate | false | pythonのみ。生成後にモデル解放（VRAM節約、再生成は再ロード） |
