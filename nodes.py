@@ -28,18 +28,28 @@ except Exception:
 
 
 def _register_audio_list_route() -> None:
-    """ピッカーの更新ボタン用に音声一覧APIを登録する。"""
+    """ピッカーの更新ボタン用に音声一覧APIを登録する。
+
+    補助機能なので、失敗してもノードパック全体を落とさない。
+    """
     try:
+        import asyncio
+
         from aiohttp import web
         from server import PromptServer
+
+        routes = PromptServer.instance.routes
+        if any(getattr(r, "path", "") == "/erotic-dialogue-irodori/audio-files"
+               for r in routes):
+            return
+
+        @routes.get("/erotic-dialogue-irodori/audio-files")
+        async def _audio_files(request):
+            # 全件走査でイベントループを止めない
+            files = await asyncio.to_thread(R.list_audio_files)
+            return web.json_response({"files": files})
     except Exception:
         return
-
-    routes = PromptServer.instance.routes
-
-    @routes.get("/erotic-dialogue-irodori/audio-files")
-    async def _audio_files(request):
-        return web.json_response({"files": R.list_audio_files()})
 
 
 _register_audio_list_route()
@@ -62,7 +72,7 @@ def _dialogue_inputs():
         io.Boolean.Input("include_tag", default=True,
                          tooltip="tts_text に v5 タグ（[whisper]等）を付ける"),
         io.Boolean.Input("male_line", default=False,
-                         tooltip="男性の短いセリフを先頭に付ける"),
+                         tooltip="男性の短いセリフを先頭に付ける（結合ノードでは同じ女性声で読まれる）"),
     ]
 
 
@@ -74,9 +84,9 @@ def _tts_inputs():
                        default="irodori-tts-v5-mf",
                        tooltip="cpu_binary時のみ。mf=4step高速・voice caption不可 / v5=caption・CFG可"),
         io.String.Input("voice_caption", multiline=True, default="",
-                        tooltip="声質の指定（参照音声接続時は無視）。空ならセリフ側の推奨値"),
+                        tooltip="声質の指定（参照音声接続時は無視）。空なら結合ノードでは人格の推奨値、Slim単体では女性声の既定値"),
         io.String.Input("style_caption", multiline=True, default="",
-                        tooltip="話し方の指定。空ならセリフ側の推奨値"),
+                        tooltip="話し方の指定。空なら結合ノードでは人格の推奨値"),
         io.Audio.Input("reference_audio", optional=True,
                        tooltip="参照音声（声クローン）。本人の同意がある声のみ使用すること"),
         io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFFFFFFFFFF,
@@ -91,11 +101,6 @@ def _tts_inputs():
         io.Float.Input("cfg_tag", default=5.0, min=0.0, max=20.0, step=0.1),
         io.Float.Input("seconds", default=0.0, min=0.0, max=60.0, step=0.5,
                        tooltip="生成秒数の指定。0なら自動推定（結合ノードではduration_secに合わせる）"),
-        io.Float.Input("duration_scale", default=1.0, min=0.5, max=2.0, step=0.05,
-                       tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
-        io.Boolean.Input("ensure_female_voice", default=True,
-                         tooltip="参照音声なしの場合に女性声を既定化し、"
-                                 "男性声らしい低ピッチならseedを変えて再抽選する"),
         io.Combo.Input("device", options=["auto", "cuda", "cpu"], default="auto",
                        tooltip="pythonバックエンドのみ"),
         io.Combo.Input("precision", options=["fp32", "bf16"], default="fp32",
@@ -111,6 +116,12 @@ def _tts_inputs():
                        tooltip="cpu_binaryのみ。int8が最速"),
         io.Int.Input("threads", default=0, min=0, max=64,
                      tooltip="cpu_binaryのみ。0で既定"),
+        # ↓ v0.5.0追加。旧ワークフロー互換のため必ず末尾に置く
+        io.Float.Input("duration_scale", default=1.0, min=0.5, max=2.0, step=0.05,
+                       tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
+        io.Boolean.Input("ensure_female_voice", default=True,
+                         tooltip="参照音声なしの場合に女性声を既定化し、"
+                                 "男性声らしい低ピッチならseedを変えて再抽選する"),
     ]
 
 
@@ -127,7 +138,9 @@ def _ref_samples(reference_audio):
         return None, 48000
     waveform = reference_audio["waveform"]
     sample_rate = int(reference_audio["sample_rate"])
-    first = waveform[0]
+    if waveform.shape[-1] == 0:
+        raise ValueError("参照音声が空です。音声ファイルを確認してください。")
+    first = waveform[0]  # バッチの場合は先頭のみ使う
     if first.ndim == 2:  # [channels, samples] -> mono
         first = first.mean(dim=0)
     return first.detach().to("cpu", dtype=waveform.dtype).reshape(-1).tolist(), sample_rate
@@ -203,16 +216,31 @@ def _synthesize(text, *, voice_caption="", style_caption="",
     samples, rate, status = run_once(seed)
     if ensure_female:
         # 男性声らしい低ピッチならseedを変えて再抽選（最大2回）。
-        for attempt in range(2):
-            f0 = T.estimate_median_f0(samples, rate)
-            if f0 is None or f0 >= 135.0:
-                if f0 is not None:
-                    note += f" f0~{f0:.0f}Hz"
-                break
-            retry_seed = int(seed) + 100000 * (attempt + 1)
-            note += f" f0~{f0:.0f}Hz<135 retry seed={retry_seed}"
-            samples, rate, status = run_once(retry_seed)
+        # 候補の中で最もピッチが高いものを採用し、最終判定もstatusに残す。
+        best = (samples, rate, status, T.estimate_median_f0(samples, rate))
+        attempt = 0
+        while best[3] is not None and best[3] < 135.0 and attempt < 2:
+            attempt += 1
+            retry_seed = (int(seed) + 100000 * attempt) % (2 ** 63)
+            note += f" f0~{best[3]:.0f}Hz<135 retry seed={retry_seed}"
+            cand_samples, cand_rate, cand_status = run_once(retry_seed)
+            cand_f0 = T.estimate_median_f0(cand_samples, cand_rate)
+            if cand_f0 is None or (best[3] is not None and cand_f0 > best[3]):
+                best = (cand_samples, cand_rate, cand_status, cand_f0)
+        samples, rate, status, final_f0 = best
+        if final_f0 is not None:
+            note += f" f0~{final_f0:.0f}Hz"
+            if final_f0 < 135.0:
+                note += " (warning: low pitch voice after retries)"
     return _to_audio(samples, rate), status + note
+
+
+def _library_fingerprint() -> str:
+    try:
+        stat = D.LIBRARY_PATH.stat()
+        return f"lib:{stat.st_mtime_ns}:{stat.st_size}"
+    except Exception:
+        return "lib:missing"
 
 
 class EroticDialogueJA(io.ComfyNode):
@@ -237,6 +265,10 @@ class EroticDialogueJA(io.ComfyNode):
                 io.String.Output("status"),
             ],
         )
+
+    @classmethod
+    def fingerprint_inputs(cls, **kwargs):
+        return _library_fingerprint()
 
     @classmethod
     def execute(cls, persona="random", phase="main", act="any",
@@ -290,6 +322,10 @@ class EroticDialogueVoiceJA(io.ComfyNode):
         )
 
     @classmethod
+    def fingerprint_inputs(cls, **kwargs):
+        return _library_fingerprint()
+
+    @classmethod
     def execute(cls, persona="random", phase="main", act="any",
                 intensity="normal", duration_sec=10.0, include_moan=True,
                 include_tag=True, male_line=False, **kwargs):
@@ -336,6 +372,12 @@ class GeneratedAudioReferencePicker(io.ComfyNode):
                 io.String.Output("status"),
             ],
         )
+
+    @classmethod
+    def validate_inputs(cls, audio_file=""):
+        # 候補はフロントエンドが動的に注入するため、スキーマ候補との照合はしない。
+        # 実在・フォルダ制限は実行時に検証する。
+        return True
 
     @classmethod
     def fingerprint_inputs(cls, audio_file=""):

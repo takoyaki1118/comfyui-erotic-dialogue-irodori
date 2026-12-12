@@ -6,7 +6,6 @@ const NODE_ID = "GeneratedAudioReferencePicker";
 async function refreshAudioFiles(node) {
   const widget = node.widgets?.find((w) => w.name === "audio_file");
   if (!widget) return;
-  const current = widget.value;
   try {
     const response = await api.fetchApi(
       "/erotic-dialogue-irodori/audio-files"
@@ -14,6 +13,8 @@ async function refreshAudioFiles(node) {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     const values = (data.files ?? []).map((file) => file.value);
+    // 読込で復元された選択値を、非同期完了時点で読み直す（競合防止）
+    const current = widget.value;
     // 保存済みワークフローの選択値を、一覧に無くても消さない。
     if (current && !values.includes(current)) values.unshift(current);
     if (values.length === 0) values.push("");
@@ -23,6 +24,12 @@ async function refreshAudioFiles(node) {
     }
   } catch (error) {
     console.warn("[erotic-dialogue-irodori] audio list refresh failed", error);
+    const button = node.widgets?.find((w) => w.type === "button");
+    if (button) {
+      const original = button.name;
+      button.name = "一覧取得に失敗（再試行）";
+      setTimeout(() => { button.name = original; node.setDirtyCanvas?.(true, true); }, 3000);
+    }
   }
   node.setDirtyCanvas?.(true, true);
 }

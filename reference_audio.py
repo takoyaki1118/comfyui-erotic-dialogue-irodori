@@ -149,6 +149,8 @@ def load_audio_file(path: Path) -> dict:
         waveform = torch.tensor([per_channel], dtype=torch.float32)
         waveform = waveform.reshape(1, len(per_channel), frames)
 
+    if waveform is not None and int(waveform.shape[2]) == 0:
+        raise ValueError(f"音声ファイルが空です: {path.name}")
     if waveform is None:
         raise RuntimeError(
             f"音声ファイルを読み込めませんでした: {path.name} ({'; '.join(errors)})")

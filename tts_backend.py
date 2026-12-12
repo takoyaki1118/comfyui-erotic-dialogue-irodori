@@ -96,7 +96,7 @@ def estimate_median_f0(samples: list[float], sample_rate: int) -> float | None:
         mean = sum(seg) / len(seg)
         seg = [v - mean for v in seg]
         energy = sum(v * v for v in seg)
-        if energy / len(seg) < 0.0004:  # RMS < 0.02 は無音・吐息として除外
+        if energy / len(seg) < 0.0001:  # RMS < 0.01 は無音・吐息として除外
             continue
         best_lag = None
         best_corr = 0.0
@@ -108,7 +108,7 @@ def estimate_median_f0(samples: list[float], sample_rate: int) -> float | None:
                 best_lag = lag
         if best_lag and best_corr > 0.35:
             estimates.append(sample_rate / best_lag)
-    if len(estimates) < 5:
+    if len(estimates) < 3:
         return None
     estimates.sort()
     return estimates[len(estimates) // 2]
@@ -122,7 +122,14 @@ def _resolve_python_models(models_root: Path, allow_download: bool):
                  for n in ("tokenizer.json", "tokenizer_config.json")]
     codec_dir = models_root / "Semantic-DACVAE-Japanese-32dim"
     codec = codec_dir / "weights.pth"
-    missing = [str(p) for p in [checkpoint, *tokenizer, codec] if not p.is_file()]
+    def _usable(path: Path, min_bytes: int) -> bool:
+        return path.is_file() and path.stat().st_size >= min_bytes
+
+    # 中断で壊れた部分ファイルは「無い」扱いにして再取得する
+    missing = [str(p) for p, min_b in
+               [(checkpoint, 100_000_000), (codec, 1_000_000)]
+               + [(t, 1_000) for t in tokenizer]
+               if not _usable(p, min_b)]
     if missing and not allow_download:
         raise FileNotFoundError(
             "Irodori-TTS v5-Small のモデルファイルがありません。"
@@ -130,11 +137,12 @@ def _resolve_python_models(models_root: Path, allow_download: bool):
             + ", ".join(missing))
     if missing:
         from huggingface_hub import hf_hub_download, snapshot_download
-        if not checkpoint.is_file() or any(not p.is_file() for p in tokenizer):
+        if not _usable(checkpoint, 100_000_000) or any(
+                not _usable(t, 1_000) for t in tokenizer):
             snapshot_download(V5_REPO, revision=V5_REVISION,
                               allow_patterns=["model.safetensors", "tokenizer/*"],
                               local_dir=str(model_dir))
-        if not codec.is_file():
+        if not _usable(codec, 1_000_000):
             hf_hub_download(CODEC_REPO, "weights.pth", revision=CODEC_REVISION,
                             local_dir=str(codec_dir))
     return checkpoint, codec
@@ -159,16 +167,16 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
     if precision == "bf16" and device != "cuda":
         raise ValueError("bf16 は CUDA GPU が必要です。fp32 にしてください。")
 
-    checkpoint, codec = _resolve_python_models(Path(models_root), allow_download)
-
     from .vendor.irodori_v5.inference_runtime import (InferenceRuntime,
                                                        RuntimeKey)
     from .vendor.irodori_v5.request import SamplingRequest
 
-    key = RuntimeKey(checkpoint=str(checkpoint), model_device=device,
-                     codec_repo=str(codec), model_precision=precision,
-                     codec_device=codec_device, codec_precision="fp32")
     with _LOCK:
+        checkpoint, codec = _resolve_python_models(Path(models_root),
+                                                   allow_download)
+        key = RuntimeKey(checkpoint=str(checkpoint), model_device=device,
+                         codec_repo=str(codec), model_precision=precision,
+                         codec_device=codec_device, codec_precision="fp32")
         try:
             if _RUNTIME is None or _RUNTIME_KEY != key:
                 _RUNTIME = None
@@ -185,40 +193,31 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
                     ref_path = Path(tmp) / "reference.wav"
                     write_wav(ref_path, ref_samples, ref_sample_rate)
                     ref_wavs = [str(ref_path)]
+                # 目標尺がある場合は手動秒数で合わせる。
+                # セリフ量はduration_secに校正済みのため、極端な伸縮にはなりにくい。
+                manual_seconds = None
+                duration_note = ""
+                if seconds and seconds > 0:
+                    manual_seconds = float(seconds) * float(duration_scale or 1.0)
+                elif target_duration and target_duration > 0:
+                    manual_seconds = (float(target_duration)
+                                      * float(duration_scale or 1.0))
+                    duration_note = f" target={manual_seconds:.2f}s"
                 request = SamplingRequest(
                     text=text,
                     voice_caption=(voice_caption.strip() or None)
                     if not ref_wavs else None,
                     style_caption=style_caption.strip() or None,
                     ref_wavs=ref_wavs,
-                    seed=int(seed), num_steps=int(steps),
+                    seed=int(seed) % (2 ** 63), num_steps=int(steps),
                     cfg_scale_text=float(cfg_text),
                     cfg_scale_speaker=float(cfg_speaker),
                     cfg_scale_voice=float(cfg_voice),
                     cfg_scale_style=float(cfg_style),
                     cfg_scale_tag=float(cfg_tag),
-                    seconds=float(seconds) if seconds and seconds > 0 else None,
-                    duration_scale=float(duration_scale or 1.0),
+                    seconds=manual_seconds,
+                    duration_scale=1.0 if manual_seconds else float(duration_scale or 1.0),
                 )
-                duration_note = ""
-                if target_duration and target_duration > 0 and not seconds:
-                    # Duration Predictorの予測から補正倍率を決める（公式推奨の使い方）。
-                    # 極端な伸縮は不自然になるため0.75〜1.3に制限する。
-                    try:
-                        predicted = float(_RUNTIME.predict_seconds(request))
-                        if predicted > 0:
-                            scale = max(0.75, min(1.3,
-                                                  float(target_duration) / predicted))
-                            from dataclasses import replace as _replace
-                            request = _replace(
-                                request,
-                                duration_scale=float(duration_scale or 1.0) * scale)
-                            duration_note = (
-                                f" predicted={predicted:.2f}s"
-                                f" duration_scale={request.duration_scale:.3f}")
-                    except Exception:
-                        duration_note = " duration_predict=unavailable"
-
                 def _step(step, total):
                     if progress is not None:
                         progress(step + 1, total)
@@ -230,7 +229,8 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
                 raise RuntimeError("生成音声が空でした。seedを変えて再試行してください。")
             status = (f"backend=python model=v5-Small device={device} "
                       f"precision={precision} runtime={loaded} "
-                      f"sr={result.sample_rate} sec={len(samples)/result.sample_rate:.2f}")
+                      f"sr={result.sample_rate} sec={len(samples)/result.sample_rate:.2f}"
+                      f"{duration_note}")
             return samples, int(result.sample_rate), status
         finally:
             if unload_after:
@@ -240,11 +240,20 @@ def synthesize_python(*, text, voice_caption="", style_caption="",
 
 # ---------------------------------------------------------------- cpu binary
 def find_cpu_binary(binary_path: str = "") -> str:
-    candidates = [binary_path.strip()] if binary_path.strip() else []
-    candidates += [shutil.which("irodori-cpu") or "",
-                   str(Path.home() / ".local" / "bin" / "irodori-cpu")]
+    import os
+    if binary_path.strip():
+        path = Path(binary_path.strip())
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"binary_path に指定されたファイルがありません: {path}")
+        if not os.access(path, os.X_OK):
+            raise PermissionError(
+                f"binary_path に実行権限がありません: {path}")
+        return str(path)
+    candidates = [shutil.which("irodori-cpu") or "",
+                  str(Path.home() / ".local" / "bin" / "irodori-cpu")]
     for c in candidates:
-        if c and Path(c).is_file():
+        if c and Path(c).is_file() and os.access(c, os.X_OK):
             return c
     raise FileNotFoundError(
         "irodori-cpu バイナリが見つかりません。binary_path にパスを指定するか、"
@@ -266,18 +275,19 @@ def synthesize_cpu_binary(*, text, voice_caption="", style_caption="",
         tmp = Path(tmp)
         out = tmp / "out.wav"
         cmd = [binary, "say", model, "--text", text, "-o", str(out),
-               "--seed", str(int(seed)), "--precision", cpu_precision]
+               "--seed", str(int(seed) % (2 ** 63)), "--precision", cpu_precision]
         if threads and threads > 0:
             cmd += ["--threads", str(int(threads))]
         if steps and steps > 0:
             cmd += ["--steps", str(int(steps))]
+        scale = float(duration_scale or 1.0)
         if seconds and seconds > 0:
-            cmd += ["--seconds", str(float(seconds))]
+            cmd += ["--seconds", str(float(seconds) * scale)]
         elif target_duration and target_duration > 0:
             # cpu_binaryは長さ指定で正確に合わせられる
-            cmd += ["--seconds", str(float(target_duration))]
-        elif duration_scale and float(duration_scale) != 1.0:
-            cmd += ["--duration-scale", str(float(duration_scale))]
+            cmd += ["--seconds", str(float(target_duration) * scale)]
+        elif scale != 1.0:
+            cmd += ["--duration-scale", str(scale)]
         if style_caption.strip():
             cmd += ["--instructions", style_caption.strip()]
         if ref_samples:
@@ -304,6 +314,8 @@ def synthesize_cpu_binary(*, text, voice_caption="", style_caption="",
         if not out.is_file():
             raise RuntimeError("irodori-cpu が音声ファイルを出力しませんでした。")
         samples, rate = read_wav(out)
+        if not samples:
+            raise RuntimeError("生成音声が空でした。seedを変えて再試行してください。")
     status = (f"backend=cpu_binary model={model} precision={cpu_precision} "
               f"sr={rate} sec={len(samples)/rate:.2f}")
     return samples, rate, status

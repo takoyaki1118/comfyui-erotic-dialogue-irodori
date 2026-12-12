@@ -4,7 +4,7 @@ dialogue_library.json の自作テンプレートから、人格×フェーズ×
 フィルタして seed 再現可能な抽選を行う。LLMは使わない。
 
 構成は「喘ぎ + セリフ + 喘ぎ」を基本とし、目標秒数からモーラ数を
-見積もって要素数を調整する（約4モーラ/秒）。
+見積もって要素数を調整する（約3.6モーラ/秒）。
 口が塞がる行為（フェラ等）では非言語系セリフのみを選ぶ。
 """
 from __future__ import annotations
@@ -92,13 +92,12 @@ def generate(library: dict, *, persona: str = "random", phase: str = "main",
         pool = [l for l in lines if matches(l, relax_persona=True)]
     if not pool:
         pool = [l for l in lines if matches(l, relax_persona=True, relax_act=True)]
-    if not pool:
-        pool = [l for l in lines if matches(l, relax_persona=True, relax_act=True,
-                                            relax_level=True)]
+    # 強度上限は緩和しない（softで淫語レベルを出さないため）。
+    # 候補が無い場合は喘ぎのみで構成する。
     # 強度に近いものを優先（同レベルがあればそこから抽選）
     exact = [l for l in pool if int(l.get("level", 0)) == level]
     main_line = _pick(rng, exact, pool)
-    main_text = main_line["text"] if main_line else "あんっ……"
+    main_text = main_line["text"] if main_line else None
 
     if occupied and act != "any":
         moans = library.get("moans_occupied", ["んぐっ……"])
@@ -106,20 +105,36 @@ def generate(library: dict, *, persona: str = "random", phase: str = "main",
         moans = library.get("moans", {}).get(phase, ["あんっ……"])
     # タグと「……」の間も尺を取るため、素の発話より少なめに見積もる。
     target_mora = max(6, int(duration_sec * 3.6))
+    # male_line / extra_text も尺に含める
+    male_text = rng.choice(library.get("male_lines", ["……"])) if male_line else ""
+    reserved = _mora(male_text) if male_text else 0
+    if extra_text.strip():
+        reserved += _mora(extra_text.strip())
+    if main_text is None:
+        main_text = rng.choice(moans)
+    elif target_mora <= 12 and pool:
+        # 短い尺では短い主セリフを選ぶ
+        short_pool = [l for l in pool
+                      if _mora(l["text"]) <= max(8, target_mora - reserved)]
+        if short_pool:
+            main_text = rng.choice(short_pool)["text"]
     parts: list[str] = []
-    if include_moan:
+    if include_moan and target_mora > 12:
         parts.append(rng.choice(moans))
     parts.append(main_text)
     # 目標モーラ数に最も近づく要素だけを足す（大きく超えない）。
     used = {main_text}
     guard = 0
-    while _mora("".join(parts)) < target_mora * 0.9 and guard < 12:
+    while _mora("".join(parts)) + reserved < target_mora * 0.9 and guard < 40:
         guard += 1
-        current = _mora("".join(parts))
+        current = _mora("".join(parts)) + reserved
         candidates: list[str] = []
         if include_moan:
-            candidates += [m for m in moans if m not in parts]
-        candidates += [l["text"] for l in pool if l["text"] not in used]
+            candidates += [m for m in moans if m != parts[-1]]
+        fresh = [l["text"] for l in pool if l["text"] not in used]
+        # 長い尺では候補が尽きたら再利用を許す（直前と同文は避ける）
+        candidates += fresh or [l["text"] for l in pool
+                                if l["text"] != parts[-1]]
         if not candidates:
             break
         rng.shuffle(candidates)
@@ -137,8 +152,7 @@ def generate(library: dict, *, persona: str = "random", phase: str = "main",
 
     dialogue = "".join(parts)
     if male_line:
-        male = rng.choice(library.get("male_lines", ["……"]))
-        dialogue = f"「{male}」{dialogue}"
+        dialogue = f"「{male_text}」{dialogue}"
     if extra_text.strip():
         dialogue = dialogue + extra_text.strip()
 

@@ -876,6 +876,138 @@
     "main"
    ],
    "text": "恥ずかしいけど……見てて。私、こんなに感じてる……"
+  },
+  {
+   "text": "んっ……んふっ……",
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "phases": [
+    "foreplay",
+    "main",
+    "climax"
+   ],
+   "acts": [
+    "oral_suck",
+    "face_sitting",
+    "sixty_nine"
+   ],
+   "level": 0,
+   "mouth": "occupied"
+  },
+  {
+   "text": "んぐっ……はぁ、んっ……",
+   "personas": [
+    "chijo",
+    "queen",
+    "amae"
+   ],
+   "phases": [
+    "main",
+    "climax"
+   ],
+   "acts": [
+    "oral_suck",
+    "face_sitting",
+    "sixty_nine"
+   ],
+   "level": 1,
+   "mouth": "occupied"
+  },
+  {
+   "text": "んんっ……んはぁっ……",
+   "personas": [
+    "seiso",
+    "maso",
+    "queen"
+   ],
+   "phases": [
+    "climax",
+    "after"
+   ],
+   "acts": [
+    "oral_suck",
+    "face_sitting",
+    "sixty_nine"
+   ],
+   "level": 0,
+   "mouth": "occupied"
+  },
+  {
+   "text": "ふふ、よく頑張ったわね。少し休みなさい……",
+   "personas": [
+    "queen"
+   ],
+   "phases": [
+    "after"
+   ],
+   "acts": [
+    "any"
+   ],
+   "level": 0,
+   "mouth": "free"
+  },
+  {
+   "text": "はぁっ……あんたのせいで、こんなに乱れちゃったじゃない……",
+   "personas": [
+    "queen"
+   ],
+   "phases": [
+    "after",
+    "climax"
+   ],
+   "acts": [
+    "any"
+   ],
+   "level": 1,
+   "mouth": "free"
+  },
+  {
+   "text": "だめ、もう限界……あぁっ、イっちゃう……！",
+   "personas": [
+    "queen"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "acts": [
+    "any"
+   ],
+   "level": 1,
+   "mouth": "free"
+  },
+  {
+   "text": "はぁ……まだそばにいて。離れないで……",
+   "personas": [
+    "maso",
+    "amae"
+   ],
+   "phases": [
+    "after"
+   ],
+   "acts": [
+    "any"
+   ],
+   "level": 0,
+   "mouth": "free"
+  },
+  {
+   "text": "ん……気持ちよかった。もう少しだけ、このままで……",
+   "personas": [
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "phases": [
+    "after"
+   ],
+   "acts": [
+    "any"
+   ],
+   "level": 0,
+   "mouth": "free"
   }
  ],
  "male_lines": [
@@ -889,7 +1021,7 @@
  "meta": {
   "name": "erotic-dialogue-ja",
   "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。",
-  "version": "0.5.0"
+  "version": "0.6.0"
  },
  "moans": {
   "after": [
