@@ -1,6 +1,6 @@
 """Erotic Dialogue + Irodori-TTS - ComfyUI nodes (V3 schema).
 
-- EroticDialogueJA: 人格×フェーズ×行為×強度で日本語セリフを抽選生成
+- EroticDialogueJA: Builderのplay_id、またはプレイ＋フェーズからセリフを自動選択
 - IrodoriTTSGenerateSlim: テキスト→音声（python / irodori-cpu 両対応）
 - EroticDialogueVoiceJA: セリフ生成→音声合成を1ノードで実行
 - GeneratedAudioReferencePicker: 生成済み音声を参照音声として選ぶ
@@ -56,72 +56,68 @@ _register_audio_list_route()
 
 
 def _dialogue_inputs():
+    """簡素化UI: Builderのplay_id、またはプレイ＋フェーズだけを指定する。"""
     return [
-        io.Combo.Input("persona", options=D.PERSONAS, default="random",
-                       tooltip="amae=甘え / chijo=痴女・積極 / seiso=清楚・羞恥 / queen=女王様 / maso=M・懇願"),
-        io.Combo.Input("phase", options=D.PHASES, default="main",
-                       tooltip="intro=導入 / foreplay=前戯 / main=行為中 / climax=絶頂 / after=事後"),
-        io.Combo.Input("act", options=D.acts(_LIBRARY), default="any",
-                       tooltip="NSFW Prompt Builder と同じ act ID。口が塞がる行為では非言語セリフのみ"),
-        io.Combo.Input("intensity", options=D.INTENSITIES, default="normal",
-                       tooltip="soft=淫語なし / normal / hardcore=淫語強め"),
-        io.Float.Input("duration_sec", default=10.0, min=2.0, max=60.0, step=0.5,
-                       tooltip="目標の尺。モーラ数見積もりで喘ぎ・追加セリフ量を調整"),
-        io.Boolean.Input("include_moan", default=True,
-                         tooltip="喘ぎを前後に付ける"),
-        io.Boolean.Input("include_tag", default=True,
-                         tooltip="tts_text に v5 タグ（[whisper]等）を付ける"),
-        io.Boolean.Input("male_line", default=False,
-                         tooltip="男性の短いセリフを先頭に付ける（結合ノードでは同じ女性声で読まれる）"),
+        io.String.Input(
+            "play_id", optional=True, force_input=True,
+            tooltip="NSFW Prompt Builderのplay_idを接続すると、行為とフェーズに合うセリフを自動選択"),
+        io.Combo.Input(
+            "play", options=D.play_options(_LIBRARY), default="random",
+            tooltip="単体利用時のプレイ内容。play_id接続時はそちらを優先"),
+        io.Combo.Input(
+            "phase", options=D.BUILDER_PHASES, default="auto",
+            tooltip="auto: play_id/プレイに合わせる / ph_intro=導入 / ph_main=行為中 / ph_climax=絶頂 / ph_after=事後"),
+        io.Float.Input(
+            "duration_sec", default=10.0, min=2.0, max=60.0, step=0.5,
+            tooltip="目標の尺。セリフ量と音声尺を自動調整"),
+        io.Int.Input(
+            "seed", default=0, min=0, max=0xFFFFFFFFFFFFFFFF,
+            tooltip="セリフ抽選と音声合成で共用。Builderのseed_used接続も可"),
     ]
 
 
-def _tts_inputs():
+def _voice_inputs():
     return [
-        io.Combo.Input("backend", options=["python", "cpu_binary"], default="python",
-                       tooltip="python=同梱v5推論（GPU/CPU・Win可） / cpu_binary=irodori-cpu（Linux x64・高速CPU）"),
-        io.Combo.Input("cpu_model", options=["irodori-tts-v5-mf", "irodori-tts-v5"],
-                       default="irodori-tts-v5-mf",
-                       tooltip="cpu_binary時のみ。mf=4step高速・voice caption不可 / v5=caption・CFG可"),
-        io.String.Input("voice_caption", multiline=True, default="",
-                        tooltip="声質の指定（参照音声接続時は無視）。空なら結合ノードでは人格の推奨値、Slim単体では女性声の既定値"),
-        io.String.Input("style_caption", multiline=True, default="",
-                        tooltip="話し方の指定。空なら結合ノードでは人格の推奨値"),
-        io.Audio.Input("reference_audio", optional=True,
-                       tooltip="参照音声（声クローン）。本人の同意がある声のみ使用すること"),
-        io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFFFFFFFFFF,
-                     tooltip="セリフ抽選と音声合成で共用"),
-        io.Int.Input("steps", default=40, min=0, max=200,
-                     tooltip="python: 40目安 / cpu_binary mf: 0で既定4"),
-        io.Float.Input("cfg_text", default=3.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("cfg_speaker", default=5.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("cfg_voice", default=3.0, min=0.0, max=20.0, step=0.1,
-                       tooltip="声質指定の強さ（公式既定3）"),
-        io.Float.Input("cfg_style", default=5.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("cfg_tag", default=5.0, min=0.0, max=20.0, step=0.1),
-        io.Float.Input("seconds", default=0.0, min=0.0, max=60.0, step=0.5,
-                       tooltip="生成秒数の指定。0なら自動推定（結合ノードではduration_secに合わせる）"),
-        io.Combo.Input("device", options=["auto", "cuda", "cpu"], default="auto",
-                       tooltip="pythonバックエンドのみ"),
-        io.Combo.Input("precision", options=["fp32", "bf16"], default="fp32",
-                       tooltip="pythonバックエンドのみ。bf16はCUDA必須"),
-        io.Combo.Input("codec_device", options=["cpu", "cuda"], default="cpu"),
-        io.Boolean.Input("allow_download", default=True,
-                         tooltip="初回にモデル（約1.7GB＋codec）を models/irodori_tts へ取得"),
-        io.Boolean.Input("unload_after_generate", default=False,
-                         tooltip="生成後にモデルを解放（VRAM節約）"),
-        io.String.Input("binary_path", default="",
-                        tooltip="irodori-cpu バイナリのパス。空なら PATH / ~/.local/bin を探索"),
-        io.Combo.Input("cpu_precision", options=["f32", "bf16", "int8"], default="f32",
-                       tooltip="cpu_binaryのみ。int8が最速"),
-        io.Int.Input("threads", default=0, min=0, max=64,
-                     tooltip="cpu_binaryのみ。0で既定"),
-        # ↓ v0.5.0追加。旧ワークフロー互換のため必ず末尾に置く
-        io.Float.Input("duration_scale", default=1.0, min=0.5, max=2.0, step=0.05,
-                       tooltip="自動推定した尺への倍率。1より大きいとゆっくり"),
-        io.Boolean.Input("ensure_female_voice", default=True,
-                         tooltip="参照音声なしの場合に女性声のvoice captionを既定化する"),
+        io.Audio.Input(
+            "reference_audio", optional=True,
+            tooltip="参照音声（声クローン）。本人の同意がある声のみ使用すること"),
+        io.String.Input(
+            "voice_caption", multiline=True, default="",
+            tooltip="声質の指定。空ならセリフに合う女性声を自動選択。参照音声接続時は無視"),
+        io.String.Input(
+            "style_caption", multiline=True, default="",
+            tooltip="話し方の指定。空ならセリフに合う演技を自動選択"),
+        io.Combo.Input(
+            "backend", options=["python", "cpu_binary"], default="python",
+            tooltip="python=同梱v5推論（GPU/CPU・Win可） / cpu_binary=irodori-cpu（Linux x64）"),
     ]
+
+
+def _generate_dialogue(*, play_id="", play="random", phase="auto",
+                       duration_sec=10.0, seed=0, **legacy):
+    library = D.load_library()
+    # 旧APIのact/persona/intensity等も受け付けるが、新UIには出さない。
+    if not play_id and legacy.get("act") not in (None, "", "any"):
+        play = legacy["act"]
+    if phase == "auto" and legacy.get("phase"):
+        phase = legacy["phase"]
+    if not play_id and play in (None, "", "random", "any"):
+        play, random_phase = D.random_play(library, int(seed))
+        if phase in (None, "", "auto"):
+            phase = random_phase
+    return D.generate(
+        library,
+        play_id=play_id or "",
+        act=play or "any",
+        phase=phase or "auto",
+        persona=legacy.get("persona", "random"),
+        intensity=legacy.get("intensity", "auto"),
+        seed=int(seed),
+        duration_sec=float(duration_sec),
+        include_moan=bool(legacy.get("include_moan", True)),
+        include_tag=bool(legacy.get("include_tag", True)),
+        male_line=bool(legacy.get("male_line", False)),
+        extra_text=legacy.get("extra_text", "") or "")
 
 
 def _models_root() -> Path:
@@ -158,7 +154,7 @@ DEFAULT_FEMALE_VOICE_CAPTION = (
 
 def _synthesize(text, *, voice_caption="", style_caption="",
                 reference_audio=None, seed=0, steps=40, cfg_text=3.0,
-                cfg_speaker=5.0, cfg_voice=4.0, cfg_style=5.0, cfg_tag=5.0,
+                cfg_speaker=5.0, cfg_voice=3.0, cfg_style=5.0, cfg_tag=5.0,
                 seconds=0.0, duration_scale=1.0, ensure_female_voice=True,
                 target_duration=0.0,
                 backend="python", cpu_model="irodori-tts-v5-mf",
@@ -234,13 +230,9 @@ class EroticDialogueJA(io.ComfyNode):
             node_id="EroticDialogueJA",
             display_name="Erotic Dialogue (JA)",
             category=CATEGORY,
-            description="人格×フェーズ×行為×強度で日本語のエロいセリフを抽選生成する（LLM不使用・seed再現）。",
-            inputs=_dialogue_inputs() + [
-                io.Int.Input("seed", default=0, min=0, max=0xFFFFFFFFFFFFFFFF),
-                io.String.Input("extra_text", multiline=True, default="",
-                                dynamic_prompts=False,
-                                tooltip="末尾に追加する自由文"),
-            ],
+            description=("Builderのplay_id、またはプレイ＋フェーズから、"
+                         "文脈に合う日本語セリフを自動選択する（LLM不使用・seed再現）。"),
+            inputs=_dialogue_inputs(),
             outputs=[
                 io.String.Output("dialogue_ja"),
                 io.String.Output("tts_text", tooltip="v5タグ付き。Irodori TTSへ渡す用"),
@@ -255,19 +247,14 @@ class EroticDialogueJA(io.ComfyNode):
         return _library_fingerprint()
 
     @classmethod
-    def execute(cls, persona="random", phase="main", act="any",
-                intensity="normal", duration_sec=10.0, include_moan=True,
-                include_tag=True, male_line=False, seed=0, extra_text=""):
-        result = D.generate(
-            D.load_library(), persona=persona, phase=phase, act=act,
-            intensity=intensity, seed=int(seed),
-            duration_sec=float(duration_sec), include_moan=bool(include_moan),
-            include_tag=bool(include_tag), male_line=bool(male_line),
-            extra_text=extra_text or "")
+    def execute(cls, play_id="", play="random", phase="auto",
+                duration_sec=10.0, seed=0, **legacy):
+        result = _generate_dialogue(
+            play_id=play_id or "", play=play, phase=phase,
+            duration_sec=duration_sec, seed=seed, **legacy)
         return io.NodeOutput(result.dialogue_ja, result.tts_text,
                              result.voice_caption, result.style_caption,
                              result.status)
-
 
 class IrodoriTTSGenerateSlim(io.ComfyNode):
     @classmethod
@@ -277,8 +264,13 @@ class IrodoriTTSGenerateSlim(io.ComfyNode):
             display_name="Irodori TTS Generate (Slim)",
             category=CATEGORY,
             description="Irodori-TTS v5-Small で日本語音声を生成する。python（同梱推論）/ cpu_binary（irodori-cpu）切替可。",
-            inputs=[io.String.Input("text", multiline=True, default="こんにちは。音声合成のテストです。")]
-                   + _tts_inputs(),
+            inputs=[
+                io.String.Input("text", multiline=True,
+                                default="こんにちは。音声合成のテストです。",
+                                tooltip="読み上げテキスト。Erotic Dialogueのtts_textを接続"),
+                io.Int.Input("seed", default=0, min=0,
+                             max=0xFFFFFFFFFFFFFFFF),
+            ] + _voice_inputs(),
             outputs=[io.Audio.Output("audio"), io.String.Output("status")],
         )
 
@@ -296,7 +288,7 @@ class EroticDialogueVoiceJA(io.ComfyNode):
             display_name="Erotic Dialogue Voice (JA)",
             category=CATEGORY,
             description="セリフ生成からIrodori-TTS音声合成までを1ノードで実行する。",
-            inputs=_dialogue_inputs() + _tts_inputs(),
+            inputs=_dialogue_inputs() + _voice_inputs(),
             outputs=[
                 io.Audio.Output("audio"),
                 io.String.Output("dialogue_ja"),
@@ -310,14 +302,17 @@ class EroticDialogueVoiceJA(io.ComfyNode):
         return _library_fingerprint()
 
     @classmethod
-    def execute(cls, persona="random", phase="main", act="any",
-                intensity="normal", duration_sec=10.0, include_moan=True,
-                include_tag=True, male_line=False, **kwargs):
-        result = D.generate(
-            D.load_library(), persona=persona, phase=phase, act=act,
-            intensity=intensity, seed=int(kwargs.get("seed", 0)),
-            duration_sec=float(duration_sec), include_moan=bool(include_moan),
-            include_tag=bool(include_tag), male_line=bool(male_line))
+    def execute(cls, play_id="", play="random", phase="auto",
+                duration_sec=10.0, seed=0, reference_audio=None,
+                voice_caption="", style_caption="", backend="python",
+                **kwargs):
+        result = _generate_dialogue(
+            play_id=play_id or "", play=play, phase=phase,
+            duration_sec=duration_sec, seed=seed, **kwargs)
+        kwargs.update(
+            seed=int(seed), reference_audio=reference_audio,
+            voice_caption=voice_caption or "",
+            style_caption=style_caption or "", backend=backend)
         # caption未指定なら人格の推奨値を使う
         if not (kwargs.get("voice_caption") or "").strip():
             kwargs["voice_caption"] = result.voice_caption

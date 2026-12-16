@@ -49,7 +49,7 @@ def test_all_combinations_generate():
                     assert r.dialogue_ja.strip(), (persona, phase, act, intensity)
                     assert r.voice_caption and r.style_caption
                     count += 1
-    assert count == len(D.PERSONAS) * len(D.PHASES) * len(D.acts(LIB)) * 3
+    assert count == len(D.PERSONAS) * len(D.PHASES) * len(D.acts(LIB)) * len(D.INTENSITIES)
 
 
 def test_soft_has_no_hardcore_vocab():
@@ -94,6 +94,46 @@ def test_wav_roundtrip():
         back, rate = T.read_wav(p)
         assert rate == 48000 and len(back) == len(samples)
         assert abs(back[1] - 0.5) < 0.01
+
+
+def test_builder_play_id_resolution():
+    r = D.generate(LIB, play_id="preset:vaginal_sumata_no_insertion@ph_main",
+                   seed=7)
+    assert r.act == "vaginal" and r.phase == "main"
+    assert r.match == "exact_preset"
+    assert "私の中で" not in r.dialogue_ja
+    assert "奥まで" not in r.dialogue_ja
+
+    r = D.generate(LIB, play_id="preset:intro_condom_bag_mouth_pose@ph_intro",
+                   seed=7)
+    assert r.act == "undress" and r.phase == "intro"
+    assert "mouth_occupied" in r.contexts
+    assert "袋" in r.dialogue_ja
+
+    # 顔面騎乗は女性の口が空いているので通常セリフでよい
+    r = D.generate(LIB, play_id="preset:oral_face_sitting@ph_main", seed=7)
+    assert "mouth_occupied" not in r.contexts
+    assert "顔" in r.dialogue_ja or "舌" in r.dialogue_ja
+
+    r = D.generate(LIB, play_id="preset:paizuri_ejaculation@ph_climax", seed=7)
+    assert r.act == "ejaculation" and r.phase == "climax"
+    assert "中に出して" not in r.dialogue_ja
+    assert "顔にかけて" not in r.dialogue_ja
+
+
+def test_all_builder_plays_match_exactly():
+    # Builderの全preset＋全act×対応phaseで、汎用/関連セリフへ落ちない
+    for preset_id, info in LIB["builder_play_map"].items():
+        for seed in range(3):
+            r = D.generate(
+                LIB, play_id=f"preset:{preset_id}@{info['phase']}", seed=seed)
+            assert r.match in ("exact_preset", "exact_act"), (
+                preset_id, r.match, r.dialogue_ja)
+            assert r.act == info["act"]
+    for act, phases in LIB["builder_act_phases"].items():
+        for phase in phases:
+            r = D.generate(LIB, play_id=f"act:{act}@{phase}", seed=3)
+            assert r.match == "exact_act", (act, phase, r.match, r.dialogue_ja)
 
 
 def test_cpu_binary_fake():

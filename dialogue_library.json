@@ -66,7 +66,7 @@
    ],
    "phases": [
     "intro",
-    "undress"
+    "foreplay"
    ],
    "text": "そんなに見ないで……恥ずかしいよ……"
   },
@@ -563,7 +563,10 @@
     "climax",
     "main"
    ],
-   "text": "我慢しないで。中に出して、全部ちょうだい……"
+   "text": "我慢しないで。中に出して、全部ちょうだい……",
+   "contexts": [
+    "destination_inside"
+   ]
   },
   {
    "acts": [
@@ -608,7 +611,10 @@
    "phases": [
     "climax"
    ],
-   "text": "出しなさい。私の中で、全部受け止めてあげる。"
+   "text": "出しなさい。私の中で、全部受け止めてあげる。",
+   "contexts": [
+    "destination_inside"
+   ]
   },
   {
    "acts": [
@@ -625,7 +631,10 @@
    "phases": [
     "climax"
    ],
-   "text": "顔にかけて……精子、浴びたいの……"
+   "text": "顔にかけて……精子、浴びたいの……",
+   "contexts": [
+    "destination_face"
+   ]
   },
   {
    "acts": [
@@ -641,7 +650,10 @@
    "phases": [
     "climax"
    ],
-   "text": "口の中に出して。全部飲んであげる……"
+   "text": "口の中に出して。全部飲んであげる……",
+   "contexts": [
+    "destination_mouth"
+   ]
   },
   {
    "acts": [
@@ -659,7 +671,10 @@
     "after",
     "climax"
    ],
-   "text": "中に出された……熱いの、広がってる……"
+   "text": "中に出された……熱いの、広がってる……",
+   "contexts": [
+    "destination_inside"
+   ]
   },
   {
    "acts": [
@@ -674,7 +689,10 @@
    "phases": [
     "after"
    ],
-   "text": "見て、垂れてきてる……すごい量……"
+   "text": "見て、垂れてきてる……すごい量……",
+   "contexts": [
+    "destination_face_body"
+   ]
   },
   {
    "acts": [
@@ -721,8 +739,7 @@
   },
   {
    "acts": [
-    "urination",
-    "any"
+    "urination"
    ],
    "level": 2,
    "personas": [
@@ -1008,6 +1025,1783 @@
    ],
    "level": 0,
    "mouth": "free"
+  },
+  {
+   "text": "見て……私の体、全部見せてあげる……",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "脱いだら、もう戻れないよ……？",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "恥ずかしいけど……目を逸らさないで……",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "maso"
+   ],
+   "level": 0
+  },
+  {
+   "text": "舌、もっと絡めて……離れたくない……",
+   "acts": [
+    "tongue_kiss"
+   ],
+   "phases": [
+    "intro",
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "んちゅ……唾液、糸引いてる……",
+   "acts": [
+    "tongue_kiss"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "seiso",
+    "amae"
+   ],
+   "level": 1
+  },
+  {
+   "text": "胸、そんなに揉まれたら声出ちゃう……",
+   "acts": [
+    "breast_grope"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "乳房の形、変わるくらい握って……",
+   "acts": [
+    "breast_grope"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "maso",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "指が食い込んでる……熱い……",
+   "acts": [
+    "breast_grope"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "乳首、舌で転がされるの弱いの……",
+   "acts": [
+    "nipple_suck"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "吸いながら、もう片方も揉んで……",
+   "acts": [
+    "nipple_suck"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "根本から先っぽまで、全部舐めてあげる……",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "舌、裏側に当たってるの分かる……？",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "seiso",
+    "amae"
+   ],
+   "level": 1
+  },
+  {
+   "text": "先っぽだけ、意地悪に舐めちゃう……",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "queen",
+    "chijo"
+   ],
+   "level": 1
+  },
+  {
+   "text": "んぐっ……じゅるっ……んんっ……",
+   "acts": [
+    "oral_suck"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "mouth": "occupied"
+  },
+  {
+   "text": "んんんっ……はぁ、んぐっ……",
+   "acts": [
+    "oral_suck"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied"
+  },
+  {
+   "text": "じゅるるっ……んちゅ、んぐっ……",
+   "acts": [
+    "oral_suck"
+   ],
+   "phases": [
+    "main",
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "maso",
+    "amae"
+   ],
+   "level": 2,
+   "mouth": "occupied"
+  },
+  {
+   "text": "玉、舌の上で転がしてあげる……",
+   "acts": [
+    "testicle_play"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 1
+  },
+  {
+   "text": "優しく吸うから、じっとしてて……",
+   "acts": [
+    "testicle_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "chijo"
+   ],
+   "level": 1
+  },
+  {
+   "text": "手のひら、熱いの伝わってる……？",
+   "acts": [
+    "handjob"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "根本から先っぽまで、擦ってあげる……",
+   "acts": [
+    "handjob"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "amae"
+   ],
+   "level": 2
+  },
+  {
+   "text": "出そうなの分かる……このまま出して……",
+   "acts": [
+    "handjob",
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "足の裏で擦られるの、我慢できる……？",
+   "acts": [
+    "footjob"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "queen",
+    "chijo"
+   ],
+   "level": 1
+  },
+  {
+   "text": "踏んであげるから、動かないで……",
+   "acts": [
+    "footjob"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "queen",
+    "chijo",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "足指で先っぽ、挟んじゃう……",
+   "acts": [
+    "footjob"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "胸の谷間、熱くて擦れてる……",
+   "acts": [
+    "paizuri"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "おっぱいで包んで、上下に動かすね……",
+   "acts": [
+    "paizuri"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "先っぽ、出てきた……胸に出して……",
+   "acts": [
+    "paizuri",
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "maso"
+   ],
+   "level": 2,
+   "contexts": [
+    "destination_breasts"
+   ]
+  },
+  {
+   "text": "指二本、奥で曲げられてる……",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "中、ぐちゅぐちゅ鳴ってる……恥ずかしい……",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "chijo"
+   ],
+   "level": 2
+  },
+  {
+   "text": "指で擦られて、もうイっちゃう……！",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "奥まで入ってる……腰、止まらない……",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "突かれるたび、声が漏れちゃう……",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "もっと深く……私の中で動いて……",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "中、締め付けてるの分かる……？",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "seiso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "お尻の奥、押し広げられてる……",
+   "acts": [
+    "anal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "amae"
+   ],
+   "level": 2
+  },
+  {
+   "text": "アナルで感じるなんて、変だよ……",
+   "acts": [
+    "anal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "締まるから、ゆっくり奥まで来て……",
+   "acts": [
+    "anal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "queen"
+   ],
+   "level": 2
+  },
+  {
+   "text": "乳首の中、押し広げられてる……",
+   "acts": [
+    "nipple_insertion"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "chijo"
+   ],
+   "level": 2
+  },
+  {
+   "text": "胸の先から、変な快感が広がる……",
+   "acts": [
+    "nipple_insertion"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "触手が体に絡んで、動けない……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  {
+   "text": "吸盤が肌に吸い付いてる……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "amae"
+   ],
+   "level": 1,
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  {
+   "text": "触手に締め付けられて、息が荒くなる……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main",
+    "climax"
+   ],
+   "personas": [
+    "maso",
+    "seiso",
+    "chijo"
+   ],
+   "level": 2,
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  {
+   "text": "顔にかけて……全部受け止める……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "maso"
+   ],
+   "level": 2,
+   "contexts": [
+    "destination_face"
+   ]
+  },
+  {
+   "text": "胸に出して……谷間に垂らして……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 2,
+   "contexts": [
+    "destination_breasts"
+   ]
+  },
+  {
+   "text": "んぐっ……口の中、熱いの広がってる……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "maso",
+    "amae"
+   ],
+   "level": 2,
+   "mouth": "occupied",
+   "contexts": [
+    "destination_mouth"
+   ]
+  },
+  {
+   "text": "出して……私の体に、全部かけて……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "見て……顔も胸も、垂れてきてる……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "chijo",
+    "seiso",
+    "amae"
+   ],
+   "level": 2,
+   "contexts": [
+    "destination_face_body"
+   ]
+  },
+  {
+   "text": "口の中、見せてあげる……飲んじゃった……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 2,
+   "contexts": [
+    "destination_mouth"
+   ]
+  },
+  {
+   "text": "まだ熱いのが残ってる……体、震えてる……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "我慢できない……出ちゃう、出ちゃう……",
+   "acts": [
+    "urination"
+   ],
+   "phases": [
+    "main",
+    "climax"
+   ],
+   "personas": [
+    "maso",
+    "seiso",
+    "amae"
+   ],
+   "level": 2
+  },
+  {
+   "text": "見ないで……音、聞こえちゃう……",
+   "acts": [
+    "urination"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "はぁ……やっと出せた……恥ずかしい……",
+   "acts": [
+    "urination"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "舌が当たるたび、腰が跳ねちゃう……",
+   "acts": [
+    "cunnilingus"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "そこ、吸わないで……感じすぎちゃう……",
+   "acts": [
+    "cunnilingus",
+    "clit_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "舐められて、もう限界……イっちゃう……！",
+   "acts": [
+    "cunnilingus"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "クリ、指先で擦られるの弱いの……",
+   "acts": [
+    "clit_play"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "小さく円を描かれて、声が止まらない……",
+   "acts": [
+    "clit_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "chijo"
+   ],
+   "level": 2
+  },
+  {
+   "text": "クリだけでイかされちゃう……！",
+   "acts": [
+    "clit_play"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "乳首、指で摘まれて痺れてる……",
+   "acts": [
+    "nipple_play"
+   ],
+   "phases": [
+    "foreplay",
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "片方ずつ、意地悪に責めないで……",
+   "acts": [
+    "nipple_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "amae"
+   ],
+   "level": 2
+  },
+  {
+   "text": "バイブ、奥で震えてる……腰が浮いちゃう……",
+   "acts": [
+    "toy_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "振動、止まらない……中が痺れる……",
+   "acts": [
+    "toy_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "おもちゃでイっちゃう……もうダメ……！",
+   "acts": [
+    "toy_play"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "叩かれたところ、熱くて疼く……",
+   "acts": [
+    "spanking"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "maso",
+    "amae",
+    "seiso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "お尻、真っ赤になっちゃう……",
+   "acts": [
+    "spanking"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "amae"
+   ],
+   "level": 1
+  },
+  {
+   "text": "顔に座ってるの、気持ちいい……？",
+   "acts": [
+    "face_sitting"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "queen",
+    "chijo",
+    "amae"
+   ],
+   "level": 1
+  },
+  {
+   "text": "舌、もっと動かして……腰、擦り付けちゃう……",
+   "acts": [
+    "face_sitting"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "んぐっ……私も舐められてる……んんっ……",
+   "acts": [
+    "sixty_nine"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied"
+  },
+  {
+   "text": "じゅるっ……舌、止まらない……んはぁ……",
+   "acts": [
+    "sixty_nine"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied"
+  },
+  {
+   "text": "入れてないのに、擦れて気持ちいい……",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "vaginal_sumata_no_insertion"
+   ],
+   "contexts": [
+    "no_insertion"
+   ]
+  },
+  {
+   "text": "先っぽ、太ももの間で熱い……中にはまだ入れないで……",
+   "acts": [
+    "vaginal"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "amae"
+   ],
+   "level": 2,
+   "play_ids": [
+    "vaginal_sumata_no_insertion"
+   ],
+   "contexts": [
+    "no_insertion"
+   ]
+  },
+  {
+   "text": "搾乳機に吸われて、母乳が出ちゃう……",
+   "acts": [
+    "nipple_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "breast_pump_milk_spray"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "カップの中で、乳首が引っ張られてる……",
+   "acts": [
+    "nipple_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "play_ids": [
+    "breast_pump_milk_spray"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "吸いながら、手でも気持ちよくなって……",
+   "acts": [
+    "handjob"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "breast_breastfeeding_handjob"
+   ]
+  },
+  {
+   "text": "んんっ……袋、咥えたままじゃ喋れない……",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "mouth": "occupied",
+   "play_ids": [
+    "intro_condom_bag_mouth_pose"
+   ],
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  {
+   "text": "目の前にある……舐めてもいい……？",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "chijo"
+   ],
+   "level": 1,
+   "play_ids": [
+    "intro_penis_before_face"
+   ]
+  },
+  {
+   "text": "見て……口の中、空っぽだよ……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "queen"
+   ],
+   "level": 1,
+   "play_ids": [
+    "oral_deep_hold_and_show"
+   ]
+  },
+  {
+   "text": "二人で舐めるから、逃げられないよ……",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "chijo",
+    "queen",
+    "amae"
+   ],
+   "level": 2,
+   "play_ids": [
+    "oral_double_lick_two_women"
+   ],
+   "contexts": [
+    "two_women"
+   ]
+  },
+  {
+   "text": "タオル、落としちゃうね……二人とも見て……",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso"
+   ],
+   "level": 1,
+   "play_ids": [
+    "intro_onsen_towel_two_women"
+   ],
+   "contexts": [
+    "two_women"
+   ]
+  },
+  {
+   "text": "奥から垂れてきてる……体、震えが止まらない……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "seiso",
+    "maso",
+    "amae"
+   ],
+   "level": 2,
+   "play_ids": [
+    "after_uterus_prolapse_drip"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "自分の指で、潮吹いちゃう……！",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "solo_squirting_fingering"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "電マの振動、クリに直接響く……",
+   "acts": [
+    "clit_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "toy_denma_clit"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "首、締め付けられてる……涙、出ちゃう……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "maso",
+    "seiso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "tentacle_neck_choke_tears"
+   ],
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  {
+   "text": "出てる……先っぽ、跳ねてる……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "chijo",
+    "amae",
+    "seiso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "ejaculation_closeup_tip"
+   ],
+   "contexts": [
+    "destination_none"
+   ]
+  },
+  {
+   "text": "顔も胸も、精液で垂れてる……",
+   "acts": [
+    "after_show"
+   ],
+   "phases": [
+    "after"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "after_semen_face_body_drip"
+   ],
+   "contexts": [
+    "destination_face_body"
+   ]
+  },
+  {
+   "text": "自分の指、奥まで入れてる……",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "seiso",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "hand_fingering_self"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "一人で触ってるの、見られてるみたい……",
+   "acts": [
+    "fingering",
+    "toy_play",
+    "clit_play"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "seiso",
+    "amae",
+    "maso"
+   ],
+   "level": 1,
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "んちゅ……先っぽ、吸い付いちゃう……んぐっ……",
+   "acts": [
+    "oral_suck"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "mouth": "occupied",
+   "play_ids": [
+    "oral_kiss_tip_then_suck"
+   ],
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  {
+   "text": "頬に押し付けられて、熱いの分かる……",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "play_ids": [
+    "oral_cheek_press"
+   ]
+  },
+  {
+   "text": "んぐっ……触手、口の中で蠢いてる……んんっ……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied",
+   "contexts": [
+    "mouth_occupied",
+    "tentacle"
+   ]
+  },
+  {
+   "text": "んんんっ……触手に口、塞がれてる……はぁ……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main",
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied",
+   "contexts": [
+    "mouth_occupied",
+    "tentacle"
+   ]
+  },
+  {
+   "text": "んぐっ……前も後ろも、触手でいっぱい……",
+   "acts": [
+    "tentacle"
+   ],
+   "phases": [
+    "main"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied",
+   "play_ids": [
+    "tentacle_anal_oral_legs"
+   ],
+   "contexts": [
+    "mouth_occupied",
+    "tentacle"
+   ]
+  },
+  {
+   "text": "んんっ……袋、唇で挟んでるだけだよ……",
+   "acts": [
+    "undress"
+   ],
+   "phases": [
+    "intro"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 0,
+   "mouth": "occupied",
+   "play_ids": [
+    "intro_condom_bag_mouth_pose"
+   ],
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  {
+   "text": "潮、止まらない……自分の指、離せない……！",
+   "acts": [
+    "fingering"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "play_ids": [
+    "solo_squirting_fingering"
+   ],
+   "contexts": [
+    "solo"
+   ]
+  },
+  {
+   "text": "胸で擦ってるから、このまま出して……",
+   "acts": [
+    "paizuri"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "んちゅっ……先っぽだけ、キスしてあげる……",
+   "acts": [
+    "oral_suck",
+    "oral_lick"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1,
+   "mouth": "occupied",
+   "play_ids": [
+    "oral_kiss_tip_then_suck"
+   ],
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  {
+   "text": "んぐっ……溢れちゃう……口、閉じられない……",
+   "acts": [
+    "ejaculation"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2,
+   "mouth": "occupied",
+   "contexts": [
+    "destination_mouth"
+   ]
+  },
+  {
+   "text": "手、止めないから……このまま出して……",
+   "acts": [
+    "handjob"
+   ],
+   "phases": [
+    "climax"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 2
+  },
+  {
+   "text": "舐める前に、熱いの感じてる……",
+   "acts": [
+    "oral_lick"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
+  },
+  {
+   "text": "目の前で跳ねてる……意地悪だね……",
+   "acts": [
+    "oral_lick",
+    "handjob"
+   ],
+   "phases": [
+    "intro",
+    "foreplay"
+   ],
+   "personas": [
+    "amae",
+    "chijo",
+    "seiso",
+    "queen",
+    "maso"
+   ],
+   "level": 1
   }
  ],
  "male_lines": [
@@ -1020,8 +2814,8 @@
  ],
  "meta": {
   "name": "erotic-dialogue-ja",
-  "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。",
-  "version": "0.7.0"
+  "note": "自作テンプレート集。外部リストの転載は含まない。成人同士・合意ありの架空キャラクター前提。NSFW Prompt Builderのplay_id（act/preset＋phase）から行為・フェーズ・口占有・単体等の文脈を自動判定する。",
+  "version": "0.8.0"
  },
  "moans": {
   "after": [
@@ -1060,8 +2854,7 @@
  },
  "mouth_occupied_acts": [
   "oral_suck",
-  "sixty_nine",
-  "face_sitting"
+  "sixty_nine"
  ],
  "personas": {
   "amae": {
@@ -1200,5 +2993,714 @@
   "main": "[panting]",
   "climax": "[panting]",
   "after": "[soft breathy giggle]"
+ },
+ "builder_play_map": {
+  "intro_undress_self": {
+   "act": "undress",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "intro_shirt_open": {
+   "act": "undress",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "intro_kimono_expose_behind": {
+   "act": "undress",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "intro_onsen_towel_two_women": {
+   "act": "undress",
+   "phase": "ph_intro",
+   "contexts": [
+    "two_women"
+   ]
+  },
+  "intro_condom_bag_mouth_pose": {
+   "act": "undress",
+   "phase": "ph_intro",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "intro_penis_before_face": {
+   "act": "oral_lick",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "kiss_tongue_face_to_face": {
+   "act": "tongue_kiss",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "kiss_gaze_tongue_touch": {
+   "act": "tongue_kiss",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "breast_grope_behind_kimono": {
+   "act": "breast_grope",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "breast_grope_behind_standing": {
+   "act": "breast_grope",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "breast_nipple_suck_and_grope": {
+   "act": "nipple_suck",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "breast_milk_spurt_when_groped": {
+   "act": "breast_grope",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "breast_pump_milk_spray": {
+   "act": "nipple_play",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "breast_breastfeeding_handjob": {
+   "act": "handjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_tongue_lick_base_to_tip": {
+   "act": "oral_lick",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_look_up_hand_and_tongue": {
+   "act": "oral_lick",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_kiss_tip_then_suck": {
+   "act": "oral_suck",
+   "phase": "ph_intro",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "oral_blowjob_head_piston": {
+   "act": "oral_suck",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "oral_blowjob_male_hips_head_hold": {
+   "act": "oral_suck",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "oral_throat_deep": {
+   "act": "oral_suck",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "oral_deep_hold_and_show": {
+   "act": "after_show",
+   "phase": "ph_after",
+   "contexts": []
+  },
+  "oral_double_lick_two_women": {
+   "act": "oral_lick",
+   "phase": "ph_main",
+   "contexts": [
+    "two_women"
+   ]
+  },
+  "oral_testicle_lick_suck": {
+   "act": "testicle_play",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_cheek_press": {
+   "act": "oral_lick",
+   "phase": "ph_intro",
+   "contexts": []
+  },
+  "oral_handjob_and_lick": {
+   "act": "oral_lick",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_handjob_and_suck": {
+   "act": "oral_suck",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "oral_v_sign_tongue_lick": {
+   "act": "oral_lick",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_transparent_cheek": {
+   "act": "oral_suck",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "hand_handjob_basic": {
+   "act": "handjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "hand_handjob_pov_bed": {
+   "act": "handjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "hand_handjob_pov_kiss_tip": {
+   "act": "handjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "hand_handjob_to_facial": {
+   "act": "ejaculation",
+   "phase": "ph_climax",
+   "contexts": [
+    "destination_face"
+   ]
+  },
+  "foot_footjob_chair_pov": {
+   "act": "footjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "foot_step_press_abdomen_pov": {
+   "act": "footjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "foot_step_and_kick": {
+   "act": "footjob",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "hand_fingering_by_man": {
+   "act": "fingering",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "hand_fingering_self": {
+   "act": "fingering",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "paizuri_basic": {
+   "act": "paizuri",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "paizuri_tip_hidden_reveal": {
+   "act": "paizuri",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "paizuri_ejaculation": {
+   "act": "ejaculation",
+   "phase": "ph_climax",
+   "contexts": [
+    "destination_breasts"
+   ]
+  },
+  "vaginal_missionary_arms_grabbed": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_missionary_pov_waist_grab": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_cowgirl": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_reverse_cowgirl_condom_panty": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_rear_standing_arm_pull": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_rear_hip_grab": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_desk_one_leg_intro_to_main": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_one_leg_standing_rear": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_all_fours_arm_grab": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_all_fours_choke_breast_grope": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_glass_rear": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_ekiben_lift_hug": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_sumata_no_insertion": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": [
+    "no_insertion"
+   ]
+  },
+  "vaginal_tandem_piston_generic": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_cowgirl_inset_cross_section": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_xray_cross_section": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_belly_bulge": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "anal_reverse_cowgirl": {
+   "act": "anal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "anal_rear_leaning_deep": {
+   "act": "anal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "anal_panties_aside_standing": {
+   "act": "anal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "anal_full_nelson": {
+   "act": "anal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "anal_prone_man_on_top": {
+   "act": "anal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "nipple_insertion_man": {
+   "act": "nipple_insertion",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "tentacle_vaginal": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  "tentacle_oral": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied",
+    "tentacle"
+   ]
+  },
+  "tentacle_anal_oral_legs": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied",
+    "tentacle"
+   ]
+  },
+  "tentacle_vaginal_anal": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  "tentacle_wrap_nipple_suck": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  "tentacle_nipple_insertion": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  "tentacle_neck_choke_tears": {
+   "act": "tentacle",
+   "phase": "ph_main",
+   "contexts": [
+    "tentacle"
+   ]
+  },
+  "solo_urination_spread": {
+   "act": "urination",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "solo_urination_squat": {
+   "act": "urination",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "after_uterus_prolapse_drip": {
+   "act": "after_show",
+   "phase": "ph_after",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "ejaculation_closeup_tip": {
+   "act": "ejaculation",
+   "phase": "ph_climax",
+   "contexts": [
+    "destination_none"
+   ]
+  },
+  "after_semen_face_body_drip": {
+   "act": "after_show",
+   "phase": "ph_after",
+   "contexts": [
+    "destination_face_body"
+   ]
+  },
+  "ejaculation_in_mouth_overflow": {
+   "act": "ejaculation",
+   "phase": "ph_climax",
+   "contexts": [
+    "mouth_occupied",
+    "destination_mouth"
+   ]
+  },
+  "after_mouth_semen_show_swallow": {
+   "act": "after_show",
+   "phase": "ph_after",
+   "contexts": [
+    "destination_mouth"
+   ]
+  },
+  "ejaculation_on_breasts": {
+   "act": "ejaculation",
+   "phase": "ph_climax",
+   "contexts": [
+    "destination_breasts"
+   ]
+  },
+  "oral_cunnilingus_supine": {
+   "act": "cunnilingus",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_cunnilingus_squirting": {
+   "act": "cunnilingus",
+   "phase": "ph_climax",
+   "contexts": []
+  },
+  "hand_clit_play": {
+   "act": "clit_play",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "breast_nipple_play": {
+   "act": "nipple_play",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "toy_vibrator_vaginal": {
+   "act": "toy_play",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "toy_denma_clit": {
+   "act": "clit_play",
+   "phase": "ph_main",
+   "contexts": [
+    "solo"
+   ]
+  },
+  "bdsm_spanking_rear": {
+   "act": "spanking",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_face_sitting": {
+   "act": "face_sitting",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "oral_sixty_nine": {
+   "act": "sixty_nine",
+   "phase": "ph_main",
+   "contexts": [
+    "mouth_occupied"
+   ]
+  },
+  "vaginal_side_lying": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_facing_sitting": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_press_legs_up": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "vaginal_prone_rear": {
+   "act": "vaginal",
+   "phase": "ph_main",
+   "contexts": []
+  },
+  "solo_squirting_fingering": {
+   "act": "fingering",
+   "phase": "ph_climax",
+   "contexts": [
+    "solo"
+   ]
+  }
+ },
+ "builder_phases": [
+  "ph_intro",
+  "ph_main",
+  "ph_climax",
+  "ph_after"
+ ],
+ "related_acts": {
+  "undress": [],
+  "tongue_kiss": [],
+  "breast_grope": [
+   "nipple_play",
+   "nipple_suck"
+  ],
+  "nipple_suck": [
+   "breast_grope",
+   "nipple_play"
+  ],
+  "nipple_play": [
+   "breast_grope",
+   "nipple_suck"
+  ],
+  "oral_lick": [
+   "testicle_play",
+   "handjob"
+  ],
+  "oral_suck": [
+   "oral_lick",
+   "sixty_nine"
+  ],
+  "testicle_play": [
+   "oral_lick"
+  ],
+  "handjob": [
+   "oral_lick",
+   "paizuri"
+  ],
+  "footjob": [
+   "spanking"
+  ],
+  "paizuri": [
+   "breast_grope",
+   "handjob"
+  ],
+  "fingering": [
+   "toy_play",
+   "vaginal"
+  ],
+  "vaginal": [
+   "fingering"
+  ],
+  "anal": [
+   "vaginal"
+  ],
+  "nipple_insertion": [
+   "nipple_play",
+   "tentacle"
+  ],
+  "tentacle": [
+   "nipple_insertion"
+  ],
+  "ejaculation": [
+   "after_show"
+  ],
+  "after_show": [
+   "ejaculation"
+  ],
+  "urination": [],
+  "cunnilingus": [
+   "clit_play",
+   "face_sitting"
+  ],
+  "clit_play": [
+   "cunnilingus",
+   "fingering",
+   "toy_play"
+  ],
+  "toy_play": [
+   "fingering",
+   "clit_play"
+  ],
+  "spanking": [
+   "footjob"
+  ],
+  "face_sitting": [
+   "cunnilingus"
+  ],
+  "sixty_nine": [
+   "oral_suck",
+   "cunnilingus"
+  ]
+ },
+ "builder_act_phases": {
+  "undress": [
+   "ph_intro"
+  ],
+  "tongue_kiss": [
+   "ph_intro",
+   "ph_main"
+  ],
+  "breast_grope": [
+   "ph_intro",
+   "ph_main"
+  ],
+  "nipple_suck": [
+   "ph_main"
+  ],
+  "oral_lick": [
+   "ph_main"
+  ],
+  "oral_suck": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "testicle_play": [
+   "ph_main"
+  ],
+  "handjob": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "footjob": [
+   "ph_main"
+  ],
+  "paizuri": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "fingering": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "vaginal": [
+   "ph_main"
+  ],
+  "anal": [
+   "ph_main"
+  ],
+  "nipple_insertion": [
+   "ph_main"
+  ],
+  "tentacle": [
+   "ph_main"
+  ],
+  "ejaculation": [
+   "ph_climax"
+  ],
+  "after_show": [
+   "ph_after"
+  ],
+  "urination": [
+   "ph_main",
+   "ph_after"
+  ],
+  "cunnilingus": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "clit_play": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "nipple_play": [
+   "ph_main"
+  ],
+  "toy_play": [
+   "ph_main",
+   "ph_climax"
+  ],
+  "spanking": [
+   "ph_main"
+  ],
+  "face_sitting": [
+   "ph_main"
+  ],
+  "sixty_nine": [
+   "ph_main"
+  ]
  }
 }

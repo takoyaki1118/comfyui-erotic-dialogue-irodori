@@ -97,13 +97,20 @@ def test_registration_and_schema():
         assert schema.node_id == node_id
         names = [i[2] for i in schema.inputs]
         assert len(names) == len(set(names)), f"duplicate inputs: {names}"
+    dialogue_names = [i[2] for i in pkg.NODE_CLASS_MAPPINGS[
+        "EroticDialogueJA"].define_schema().inputs]
+    assert dialogue_names == ["play_id", "play", "phase", "duration_sec", "seed"]
+    voice_names = [i[2] for i in pkg.NODE_CLASS_MAPPINGS[
+        "EroticDialogueVoiceJA"].define_schema().inputs]
+    assert voice_names == [
+        "play_id", "play", "phase", "duration_sec", "seed",
+        "reference_audio", "voice_caption", "style_caption", "backend"]
 
 
 def test_dialogue_node_execute():
     pkg = load_package()
     out = pkg.NODE_CLASS_MAPPINGS["EroticDialogueJA"].execute(
-        persona="chijo", phase="main", act="vaginal",
-        intensity="hardcore", seed=5)
+        play_id="preset:vaginal_cowgirl@ph_main", seed=5)
     dialogue, tts_text, voice_caption, style_caption, status = out
     assert dialogue.strip() and tts_text.strip()
     assert voice_caption and style_caption and "seed=5" in status
@@ -124,13 +131,9 @@ def test_combined_node_with_fake_binary():
             "w.close()\n")
         fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
         out = pkg.NODE_CLASS_MAPPINGS["EroticDialogueVoiceJA"].execute(
-            persona="amae", phase="main", act="vaginal", intensity="normal",
-            backend="cpu_binary", cpu_model="irodori-tts-v5",
-            voice_caption="", style_caption="", reference_audio=None,
-            seed=3, steps=40, cfg_text=3.0, cfg_speaker=5.0, cfg_voice=3.0,
-            cfg_style=5.0, cfg_tag=5.0, seconds=0.0, device="auto",
-            precision="fp32", codec_device="cpu", allow_download=True,
-            unload_after_generate=False, binary_path=str(fake),
+            play_id="act:vaginal@ph_main", backend="cpu_binary",
+            cpu_model="irodori-tts-v5", voice_caption="", style_caption="",
+            reference_audio=None, seed=3, binary_path=str(fake),
             cpu_precision="int8", threads=2)
         audio, dialogue, tts_text, status = out
         assert audio["sample_rate"] == 48000
@@ -154,8 +157,8 @@ def test_combined_node_minimal_kwargs():
             "w.close()\n")
         fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
         out = pkg.NODE_CLASS_MAPPINGS["EroticDialogueVoiceJA"].execute(
-            persona="amae", phase="main", act="vaginal", intensity="normal",
-            backend="cpu_binary", binary_path=str(fake), seed=3)
+            play="vaginal", phase="ph_main", backend="cpu_binary",
+            binary_path=str(fake), seed=3)
         audio, dialogue, tts_text, status = out
         assert audio["sample_rate"] == 48000 and dialogue.strip()
 
